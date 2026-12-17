@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hi_kaleb — Adson Kalebe · Editor de Vídeo &amp; Designer</title>
+<meta name="description" content="Adson Kalebe — Editor de Vídeo &amp; Designer. Edição, motion design, identidade visual e recursos criativos de Barreiras-BA.">
+<meta property="og:title" content="hi_kaleb — Adson Kalebe · Editor de Vídeo &amp; Designer">
+<meta property="og:description" content="Edição, motion e design de Barreiras-BA. Portfólio, projetos, serviços e recursos criativos.">
+<meta property="og:image" content="">
+<link rel="icon" type="image/png" href="/assets/aistudio/HI_LOGO_bf57f0a8.png">
+<link rel="preload" href="/fonts/netflix-medium.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/netflix-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
+<script>try{var r=document.documentElement;if(sessionStorage.getItem('hikalebHeaderHint'))r.classList.add('af-has-session-hint');if(sessionStorage.getItem('hikalebPageSwitching')==='1')r.classList.add('af-page-entering');var t=JSON.parse(localStorage.getItem('hikalebBrandTheme')||'null');if(t&&t.accent){r.style.setProperty('--accent',t.accent);if(t.hi)r.style.setProperty('--accent-hi',t.hi);if(t.deep)r.style.setProperty('--accent-deep',t.deep);if(t.soft)r.style.setProperty('--accent-soft',t.soft);if(t.tint)r.style.setProperty('--accent-tint',t.tint);if(t.rgb)r.style.setProperty('--accent-rgb',t.rgb);}}catch{}</script>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<header class="site-header" id="header">
+  <div class="header-in">
+    <a href="/" class="brand"><img class="brand-img" src="/assets/aistudio/HI_LOGO_bf57f0a8.png" width="34" height="34" alt=""><span class="brand-text">hi_kaleb</span></a>
+    <nav id="nav" class="nav-pill" aria-label="Principal">
+      <span class="nav-pill-glider" aria-hidden="true"></span>
+      <a href="/" class="is-active" aria-current="page">Início</a>
+      <a href="/projetos">Projetos</a>
+      <a href="/servicos">Serviços</a>
+      <a href="/downloads">Downloads</a>
+      <a href="/contato">Contato</a>
+    </nav>
+    <div class="header-actions">
+      <div class="search-wrap" id="search-wrap">
+        <button type="button" class="search-trigger" id="search-trigger" aria-label="Buscar projetos e recursos" aria-expanded="false" aria-controls="search-inline-input">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        </button>
+        <input type="search" class="search-inline-input" id="search-inline-input" placeholder="Buscar projetos, serviços, downloads..." aria-label="Buscar projetos e recursos" autocomplete="off">
+        <button type="button" class="search-clear" id="search-clear" aria-label="Fechar busca" tabindex="-1">×</button>
+        <div class="search-dropdown" id="search-dropdown" hidden>
+          <div class="search-chips" id="search-chips">
+            <button type="button" data-query="Motion">Motion</button>
+            <button type="button" data-query="Documentário">Documentário</button>
+            <button type="button" data-query="Vídeo">Vídeo</button>
+            <button type="button" data-query="Design">Design</button>
+            <button type="button" data-query="Downloads">Downloads</button>
+          </div>
+          <ul class="af-results" id="search-results"></ul>
+        </div>
+      </div>
+      <button type="button" class="header-login login-trigger" aria-haspopup="dialog" aria-controls="login-modal">Entrar</button>
+      <a class="btn-header-cta" href="/servicos">Contratar</a>
+      <button type="button" class="burger" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav"><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="app-root" class="hk-app-root" aria-live="polite"></main>
+
+<footer class="site-footer">
+  <div class="flogo-wrap"><img class="flogo" src="/assets/aistudio/HI_LOGO_bf57f0a8.png" width="54" height="54" alt="hi_kaleb" loading="lazy" decoding="async"><span class="flogo-text">hi_kaleb</span></div>
+  <p class="f-small">© 2026 hi_kaleb · Adson Kalebe — Barreiras-BA.</p>
+  <p>Adson Kalebe — Editor de Vídeo &amp; Designer</p>
+  <p>Edição, motion e design de Barreiras-BA.</p>
+  <p class="f-info">Informações para contato:<br>Discord: <a href="https://discord.gg/hikaleb" target="_blank" rel="noopener">@hi_kaleb</a><br><a href="mailto:adsonkalebe@gmail.com">adsonkalebe@gmail.com</a></p>
+  <p class="f-legal"><a href="/contato">Solicitar orçamento</a><a href="/projetos">Ver projetos</a><a href="/servicos">Serviços</a></p>
+</footer>
+
+<!-- Modal: Downloads / Recursos -->
+<div class="af-modal" id="plugins-modal" role="dialog" aria-modal="true" aria-labelledby="plugins-modal-title" hidden>
+  <div class="af-modal-box">
+    <button type="button" class="af-close" data-close-modal aria-label="Fechar">×</button>
+    <p class="af-modal-kicker">BIBLIOTECA CRIATIVA</p>
+    <h2 id="plugins-modal-title">Biblioteca de Downloads &amp; Ferramentas</h2>
+    <p class="af-modal-sub">Plugins, presets, templates e utilitários desenvolvidos por hi_kaleb para agilizar edição e motion.</p>
+    <ul class="af-plugin-list"></ul>
+    <div class="af-modal-foot">
+      <a class="btn btn-white btn-sm" href="/downloads" data-close-modal>Abrir página de downloads</a>
+      <button type="button" class="btn btn-glass btn-sm" data-close-modal>Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Login -->
+<div class="af-modal af-auth-modal" id="login-modal" role="dialog" aria-modal="true" aria-labelledby="login-modal-title" hidden></div>
+
+<script src="/js/main.js"></script>
+<script type="module" src="/js/auth.js"></script>
+<script type="module" src="/js/content.js"></script>
+</body>
+</html>

@@ -1,0 +1,783 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedGoogleUser() {
+      return isSignedIn()
+        && 'email' in request.auth.token
+        && request.auth.token.email != null
+        && 'email_verified' in request.auth.token
+        && request.auth.token.email_verified == true
+        && 'firebase' in request.auth.token
+        && 'sign_in_provider' in request.auth.token.firebase
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+
+    function isGoogleOwnerAdmin() {
+      return isVerifiedGoogleUser()
+        && request.auth.token.email.lower() in ['adsonkaleber@gmail.com', 'adsonkalebe@gmail.com'];
+    }
+
+    function adminRecordMatchesInvite(adminData) {
+      return !('inviteId' in adminData)
+        || adminData.inviteId == ''
+        || (
+          isValidId(adminData.inviteId)
+          && exists(/databases/$(database)/documents/team_invites/$(adminData.inviteId))
+          && get(/databases/$(database)/documents/team_invites/$(adminData.inviteId)).data.active == true
+          && get(/databases/$(database)/documents/team_invites/$(adminData.inviteId)).data.email == request.auth.token.email.lower()
+          && get(/databases/$(database)/documents/team_invites/$(adminData.inviteId)).data.role == adminData.role
+        );
+    }
+
+    function hasActiveAdminRole(allowedRoles) {
+      return isVerifiedGoogleUser()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role in allowedRoles
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.email.lower() == request.auth.token.email.lower()
+        && adminRecordMatchesInvite(get(/databases/$(database)/documents/admins/$(request.auth.uid)).data);
+    }
+
+    function isAdmin() {
+      return isGoogleOwnerAdmin() || hasActiveAdminRole(['admin']);
+    }
+
+    function isModerator() {
+      return isAdmin() || hasActiveAdminRole(['moderador']);
+    }
+
+    function isVerifiedMember() {
+      return isSignedIn()
+        && 'email_verified' in request.auth.token
+        && request.auth.token.email_verified == true;
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+          'uid', 'nome', 'email', 'username', 'foto', 'cargo', 'descricao',
+          'banner', 'avatar', 'plano', 'aulasAssistidas', 'projetos',
+          'diasAtivo', 'instagram', 'youtube', 'behance', 'criadoEm', 'atualizadoEm'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'nome', 'email', 'username', 'foto', 'cargo', 'descricao',
+          'banner', 'avatar', 'plano', 'aulasAssistidas', 'projetos',
+          'diasAtivo', 'instagram', 'youtube', 'behance', 'criadoEm', 'atualizadoEm'
+        ])
+        && data.uid is string && data.uid == request.auth.uid && isValidId(data.uid)
+        && data.nome is string && data.nome.size() >= 1 && data.nome.size() <= 80
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 120
+        && data.username is string && data.username.size() >= 2 && data.username.size() <= 40
+        && data.foto is string && data.foto.size() <= 500
+        && data.cargo is string && data.cargo.size() <= 80
+        && data.descricao is string && data.descricao.size() <= 320
+        && data.banner is string && data.banner.size() >= 1 && data.banner.size() <= 200
+        && data.avatar is string && data.avatar.size() >= 1 && data.avatar.size() <= 200
+        && data.plano is string && data.plano in ['Gratuito', 'Padrao', 'Premium'] && data.plano.size() <= 30
+        && data.aulasAssistidas is int && data.aulasAssistidas >= 0 && data.aulasAssistidas <= 10000
+        && data.projetos is int && data.projetos >= 0 && data.projetos <= 10000
+        && data.diasAtivo is int && data.diasAtivo >= 0 && data.diasAtivo <= 36500
+        && data.instagram is string && data.instagram.size() <= 80
+        && data.youtube is string && data.youtube.size() <= 80
+        && data.behance is string && data.behance.size() <= 80
+        && data.criadoEm is timestamp
+        && data.atualizadoEm is timestamp;
+    }
+
+    function isValidUserProfileEditableFields(data) {
+      return data.uid is string && data.uid == request.auth.uid && isValidId(data.uid)
+        && data.nome is string && data.nome.size() >= 1 && data.nome.size() <= 80
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 120
+        && data.username is string && data.username.size() >= 2 && data.username.size() <= 40
+        && data.foto is string && data.foto.size() <= 500
+        && data.cargo is string && data.cargo.size() <= 80
+        && data.descricao is string && data.descricao.size() <= 320
+        && data.banner is string && data.banner.size() >= 1 && data.banner.size() <= 200
+        && data.avatar is string && data.avatar.size() >= 1 && data.avatar.size() <= 200
+        && data.plano is string && data.plano in ['Gratuito', 'Padrao', 'Premium'] && data.plano.size() <= 30
+        && data.instagram is string && data.instagram.size() <= 80
+        && data.youtube is string && data.youtube.size() <= 80
+        && data.behance is string && data.behance.size() <= 80
+        && data.criadoEm is timestamp
+        && data.atualizadoEm is timestamp;
+    }
+
+    function isValidAdminDoc(data, adminId) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'active', 'criadoEm', 'criadoPor'])
+        && data.keys().hasOnly([
+          'uid', 'email', 'role', 'roleLabel', 'inviteId',
+          'active', 'nota', 'criadoEm', 'criadoPor', 'atualizadoEm'
+        ])
+        && data.uid is string && data.uid == adminId && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 120
+        && data.role is string && data.role in ['dono', 'admin', 'moderador']
+        && (!('roleLabel' in data) || (data.roleLabel is string && data.roleLabel.size() <= 40))
+        && (!('inviteId' in data) || (data.inviteId is string && data.inviteId.size() <= 128))
+        && data.active is bool
+        && (!('nota' in data) || (data.nota is string && data.nota.size() <= 160))
+        && data.criadoEm is timestamp
+        && data.criadoPor is string && isValidId(data.criadoPor)
+        && (!('atualizadoEm' in data) || data.atualizadoEm is timestamp);
+    }
+
+    function isValidTeamInvite(data, inviteId) {
+      return data.keys().hasAll([
+          'inviteId', 'email', 'role', 'roleLabel', 'active',
+          'criadoEm', 'criadoPor', 'atualizadoEm'
+        ])
+        && data.keys().hasOnly([
+          'inviteId', 'email', 'role', 'roleLabel', 'active',
+          'nota', 'criadoEm', 'criadoPor', 'atualizadoEm'
+        ])
+        && data.inviteId is string && data.inviteId == inviteId && isValidId(data.inviteId)
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 120
+        && data.email == data.email.lower()
+        && !(data.email in ['adsonkaleber@gmail.com', 'adsonkalebe@gmail.com'])
+        && data.role is string && data.role in ['admin', 'moderador']
+        && data.roleLabel is string && data.roleLabel.size() >= 1 && data.roleLabel.size() <= 40
+        && data.active is bool
+        && (!('nota' in data) || (data.nota is string && data.nota.size() <= 160))
+        && data.criadoEm is timestamp
+        && data.criadoPor is string && isValidId(data.criadoPor)
+        && data.atualizadoEm is timestamp;
+    }
+
+    function matchesActiveInvite(data) {
+      return ('inviteId' in data)
+        && data.inviteId is string
+        && isValidId(data.inviteId)
+        && exists(/databases/$(database)/documents/team_invites/$(data.inviteId))
+        && get(/databases/$(database)/documents/team_invites/$(data.inviteId)).data.active == true
+        && get(/databases/$(database)/documents/team_invites/$(data.inviteId)).data.email == request.auth.token.email.lower()
+        && get(/databases/$(database)/documents/team_invites/$(data.inviteId)).data.role == data.role;
+    }
+
+    function isBoundedStr(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isValidBrandContent(data) {
+      return data.keys().hasAll([
+          'section', 'siteName', 'ownerHeadline', 'ownerSubtitle',
+          'logoUrl', 'logoMarkUrl', 'faviconUrl', 'accentColor',
+          'footerTagline', 'footerCopyright', 'footerLegalLinks',
+          'metaTitle', 'metaDescription', 'ogImage',
+          'atualizadoEm', 'atualizadoPor'
+        ])
+        && data.keys().hasOnly([
+          'section', 'siteName', 'ownerHeadline', 'ownerSubtitle',
+          'logoUrl', 'logoMarkUrl', 'faviconUrl', 'customNoMark', 'customNoFavicon',
+          'accentColor', 'footerTagline', 'footerCopyright', 'footerLegalLinks',
+          'metaTitle', 'metaDescription', 'ogImage',
+          'atualizadoEm', 'atualizadoPor'
+        ])
+        && data.section == 'brand'
+        && isBoundedStr(data.siteName, 60)
+        && isBoundedStr(data.ownerHeadline, 120)
+        && isBoundedStr(data.ownerSubtitle, 160)
+        && isBoundedStr(data.logoUrl, 2000)
+        && isBoundedStr(data.logoMarkUrl, 2000)
+        && isBoundedStr(data.faviconUrl, 2000)
+        && (!('customNoMark' in data) || data.customNoMark is bool)
+        && (!('customNoFavicon' in data) || data.customNoFavicon is bool)
+        && isBoundedStr(data.accentColor, 20)
+        && isBoundedStr(data.footerTagline, 160)
+        && isBoundedStr(data.footerCopyright, 160)
+        && data.footerLegalLinks is list && data.footerLegalLinks.size() <= 8
+        && (data.footerLegalLinks.size() == 0 || data.footerLegalLinks[0] is map)
+        && isBoundedStr(data.metaTitle, 120)
+        && isBoundedStr(data.metaDescription, 320)
+        && isBoundedStr(data.ogImage, 2000);
+    }
+
+    function isValidNavigationContent(data) {
+      return data.keys().hasAll([
+          'section', 'items', 'ctaLabel', 'ctaHref', 'searchPlaceholder',
+          'atualizadoEm', 'atualizadoPor'
+        ])
+        && data.keys().hasOnly([
+          'section', 'items', 'ctaLabel', 'ctaHref', 'searchPlaceholder',
+          'atualizadoEm', 'atualizadoPor'
+        ])
+        && data.section == 'navigation'
+        && data.items is list && data.items.size() >= 1 && data.items.size() <= 10
+        && data.items[0] is map
+        && isBoundedStr(data.ctaLabel, 60)
+        && isBoundedStr(data.ctaHref, 300)
+        && isBoundedStr(data.searchPlaceholder, 80);
+    }
+
+    function isValidHeroContent(data) {
+      return data.keys().hasAll([
+          'section', 'slides', 'ctaPrimaryLabel', 'ctaPrimaryHref',
+          'ctaSecondaryLabel', 'ctaSecondaryHref', 'spotlightKicker',
+          'spotlightTitle', 'spotlightText', 'spotlightCta', 'spotlightHref',
+          'atualizadoEm', 'atualizadoPor'
+        ])
+        && data.keys().hasOnly([
+          'section', 'slides', 'ctaPrimaryLabel', 'ctaPrimaryHref',
+          'ctaSecondaryLabel', 'ctaSecondaryHref', 'spotlightKicker',
+          'spotlightTitle', 'spotlightText', 'spotlightCta', 'spotlightHref',
+          'atualizadoEm', 'atualizadoPor'
+        ])
+        && data.section == 'hero'
+        && data.slides is list && data.slides.size() >= 1 && data.slides.size() <= 8
+        && data.slides[0] is map
+        && isBoundedStr(data.ctaPrimaryLabel, 60)
+        && isBoundedStr(data.ctaPrimaryHref, 300)
+        && isBoundedStr(data.ctaSecondaryLabel, 60)
+        && isBoundedStr(data.ctaSecondaryHref, 300)
+        && isBoundedStr(data.spotlightKicker, 40)
+        && isBoundedStr(data.spotlightTitle, 80)
+        && isBoundedStr(data.spotlightText, 240)
+        && isBoundedStr(data.spotlightCta, 60)
+        && isBoundedStr(data.spotlightHref, 300);
+    }
+
+    function isValidSeriesContent(data) {
+      return data.keys().hasAll([
+          'section', 'featuredRowTitle', 'highlightsTitle', 'highlightsCta',
+          'stats', 'categories', 'atualizadoEm', 'atualizadoPor'
+        ])
+        && data.keys().hasOnly([
+          'section', 'featuredRowTitle', 'highlightsTitle', 'highlightsCta',
+          'stats', 'categories', 'atualizadoEm', 'atualizadoPor'
+        ])
+        && data.section == 'series'
+        && isBoundedStr(data.featuredRowTitle, 60)
+        && isBoundedStr(data.highlightsTitle, 60)
+        && isBoundedStr(data.highlightsCta, 60)
+        && data.stats is list && data.stats.size() <= 8
+        && (data.stats.size() == 0 || data.stats[0] is map)
+        && data.categories is list && data.categories.size() >= 1 && data.categories.size() <= 20
+        && data.categories[0] is map;
+    }
+
+    function isValidTimelineContent(data) {
+      return data.keys().hasAll([
+          'section', 'heroTitle', 'heroSubtitle', 'autoRotate',
+          'rotationMode', 'avoidConsecutiveCategory', 'fadeDurationMs',
+          'allowDrag', 'items', 'atualizadoEm', 'atualizadoPor'
+        ])
+        && data.keys().hasOnly([
+          'section', 'heroTitle', 'heroSubtitle', 'autoRotate',
+          'rotationMode', 'avoidConsecutiveCategory', 'fadeDurationMs',
+          'allowDrag', 'items', 'atualizadoEm', 'atualizadoPor'
+        ])
+        && data.section == 'timeline'
+        && isBoundedStr(data.heroTitle, 120)
+        && isBoundedStr(data.heroSubtitle, 320)
+        && data.autoRotate is bool
+        && data.rotationMode is string && data.rotationMode in ['manual', 'alternated_category', 'random']
+        && data.avoidConsecutiveCategory is bool
+        && data.fadeDurationMs is int && data.fadeDurationMs >= 100 && data.fadeDurationMs <= 3000
+        && data.allowDrag is bool
+        && data.items is list && data.items.size() <= 40
+        && (data.items.size() == 0 || data.items[0] is map);
+    }
+
+    function isValidProjectsContent(data) {
+      return data.keys().hasAll([
+          'section', 'heroTitle', 'heroSubtitle', 'items',
+          'atualizadoEm', 'atualizadoPor'
+        ])
+        && data.keys().hasOnly([
+          'section', 'heroTitle', 'heroSubtitle', 'items',
+          'atualizadoEm', 'atualizadoPor'
+        ])
+        && data.section == 'projects'
+        && isBoundedStr(data.heroTitle, 120)
+        && isBoundedStr(data.heroSubtitle, 320)
+        && data.items is list && data.items.size() <= 40
+        && (data.items.size() == 0 || data.items[0] is map);
+    }
+
+    function isValidServicesContent(data) {
+      return data.keys().hasAll([
+          'section', 'heroTitle', 'heroSubtitle',
+          'bannerHeadline', 'bannerSub', 'bannerCtaLabel', 'bannerCtaHref',
+          'items', 'atualizadoEm', 'atualizadoPor'
+        ])
+        && data.keys().hasOnly([
+          'section', 'heroTitle', 'heroSubtitle',
+          'bannerHeadline', 'bannerSub', 'bannerCtaLabel', 'bannerCtaHref',
+          'items', 'atualizadoEm', 'atualizadoPor'
+        ])
+        && data.section == 'services'
+        && isBoundedStr(data.heroTitle, 120)
+        && isBoundedStr(data.heroSubtitle, 320)
+        && isBoundedStr(data.bannerHeadline, 160)
+        && isBoundedStr(data.bannerSub, 260)
+        && isBoundedStr(data.bannerCtaLabel, 60)
+        && isBoundedStr(data.bannerCtaHref, 300)
+        && data.items is list && data.items.size() <= 24
+        && (data.items.size() == 0 || data.items[0] is map);
+    }
+
+    function isValidPluginsContent(data) {
+      return data.keys().hasAll([
+          'section', 'modalTitle', 'modalSubtitle', 'modalPrimaryCta', 'modalPrimaryHref',
+          'cardBadge', 'cardTitle', 'cardDesc', 'items',
+          'atualizadoEm', 'atualizadoPor'
+        ])
+        && data.keys().hasOnly([
+          'section', 'modalTitle', 'modalSubtitle', 'modalPrimaryCta', 'modalPrimaryHref',
+          'cardBadge', 'cardTitle', 'cardDesc', 'items',
+          'atualizadoEm', 'atualizadoPor'
+        ])
+        && data.section == 'plugins'
+        && isBoundedStr(data.modalTitle, 120)
+        && isBoundedStr(data.modalSubtitle, 300)
+        && isBoundedStr(data.modalPrimaryCta, 80)
+        && isBoundedStr(data.modalPrimaryHref, 300)
+        && isBoundedStr(data.cardBadge, 60)
+        && isBoundedStr(data.cardTitle, 100)
+        && isBoundedStr(data.cardDesc, 300)
+        && data.items is list && data.items.size() <= 30
+        && (data.items.size() == 0 || data.items[0] is map);
+    }
+
+    function isValidPlanosContent(data) {
+      return data.keys().hasAll([
+          'section', 'packSubtitle', 'packDescription', 'packPrimaryCta', 'packPrimaryHref',
+          'packSecondaryCta', 'packSecondaryHref', 'padraoLabel', 'padraoPrice', 'premiumLabel',
+          'premiumPrice', 'normalPrice', 'normalTag', 'pixPrice', 'pixTag',
+          'ctaLabel', 'ctaHref', 'bottomHeadline', 'bottomCtaLabel',
+          'atualizadoEm', 'atualizadoPor'
+        ])
+        && data.keys().hasOnly([
+          'section', 'packSubtitle', 'packDescription', 'packPrimaryCta', 'packPrimaryHref',
+          'packSecondaryCta', 'packSecondaryHref', 'padraoLabel', 'padraoPrice', 'premiumLabel',
+          'premiumPrice', 'normalPrice', 'normalTag', 'pixPrice', 'pixTag',
+          'ctaLabel', 'ctaHref', 'bottomHeadline', 'bottomCtaLabel',
+          'atualizadoEm', 'atualizadoPor'
+        ])
+        && data.section == 'planos'
+        && isBoundedStr(data.packSubtitle, 80)
+        && isBoundedStr(data.packDescription, 320)
+        && isBoundedStr(data.packPrimaryCta, 60)
+        && isBoundedStr(data.packPrimaryHref, 300)
+        && isBoundedStr(data.packSecondaryCta, 60)
+        && isBoundedStr(data.packSecondaryHref, 300)
+        && isBoundedStr(data.padraoLabel, 60)
+        && isBoundedStr(data.padraoPrice, 40)
+        && isBoundedStr(data.premiumLabel, 60)
+        && isBoundedStr(data.premiumPrice, 40)
+        && isBoundedStr(data.normalPrice, 40)
+        && isBoundedStr(data.normalTag, 80)
+        && isBoundedStr(data.pixPrice, 40)
+        && isBoundedStr(data.pixTag, 80)
+        && isBoundedStr(data.ctaLabel, 60)
+        && isBoundedStr(data.ctaHref, 300)
+        && isBoundedStr(data.bottomHeadline, 120)
+        && isBoundedStr(data.bottomCtaLabel, 60);
+    }
+
+    function isValidLinksContent(data) {
+      return data.keys().hasAll([
+          'section',
+          'instagramUrl', 'instagramHandle',
+          'linkedinUrl', 'linkedinHandle',
+          'githubUrl', 'githubHandle',
+          'youtubeUrl', 'email',
+          'channelUrl', 'channelTitle', 'channelDesc',
+          'atualizadoEm', 'atualizadoPor'
+        ])
+        && data.keys().hasOnly([
+          'section', 'discordUrl', 'discordHandle',
+          'whatsappUrl', 'whatsappDirectUrl', 'whatsappDisplay',
+          'instagramUrl', 'instagramHandle',
+          'linkedinUrl', 'linkedinHandle',
+          'githubUrl', 'githubHandle',
+          'youtubeUrl', 'email',
+          'channelUrl', 'channelTitle', 'channelDesc',
+          'atualizadoEm', 'atualizadoPor'
+        ])
+        && data.section == 'links'
+        && (!('discordUrl' in data) || isBoundedStr(data.discordUrl, 300))
+        && (!('discordHandle' in data) || isBoundedStr(data.discordHandle, 80))
+        && (!('whatsappUrl' in data) || isBoundedStr(data.whatsappUrl, 300))
+        && (!('whatsappDirectUrl' in data) || isBoundedStr(data.whatsappDirectUrl, 300))
+        && (!('whatsappDisplay' in data) || isBoundedStr(data.whatsappDisplay, 40))
+        && isBoundedStr(data.instagramUrl, 300)
+        && isBoundedStr(data.instagramHandle, 80)
+        && isBoundedStr(data.linkedinUrl, 300)
+        && isBoundedStr(data.linkedinHandle, 80)
+        && isBoundedStr(data.githubUrl, 300)
+        && isBoundedStr(data.githubHandle, 80)
+        && isBoundedStr(data.youtubeUrl, 300)
+        && isBoundedStr(data.email, 120)
+        && isBoundedStr(data.channelUrl, 300)
+        && isBoundedStr(data.channelTitle, 80)
+        && isBoundedStr(data.channelDesc, 240);
+    }
+
+    function isValidContentSection(data, sectionId) {
+      return data.atualizadoEm is timestamp
+        && data.atualizadoPor is string
+        && isValidId(data.atualizadoPor)
+        && (
+          (sectionId == 'brand' && isValidBrandContent(data))
+          || (sectionId == 'navigation' && isValidNavigationContent(data))
+          || (sectionId == 'hero' && isValidHeroContent(data))
+          || (sectionId == 'series' && isValidSeriesContent(data))
+          || (sectionId == 'timeline' && isValidTimelineContent(data))
+          || (sectionId == 'projects' && isValidProjectsContent(data))
+          || (sectionId == 'services' && isValidServicesContent(data))
+          || (sectionId == 'plugins' && isValidPluginsContent(data))
+          || (sectionId == 'planos' && isValidPlanosContent(data))
+          || (sectionId == 'links' && isValidLinksContent(data))
+        );
+    }
+
+    match /team_invites/{inviteId} {
+      allow get, list: if isGoogleOwnerAdmin()
+        || (isVerifiedGoogleUser() && existing().email == request.auth.token.email.lower());
+      allow create: if isGoogleOwnerAdmin()
+        && isValidId(inviteId)
+        && isValidTeamInvite(incoming(), inviteId)
+        && incoming().criadoEm == request.time
+        && incoming().criadoPor == request.auth.uid
+        && incoming().atualizadoEm == request.time;
+      allow update: if isGoogleOwnerAdmin()
+        && isValidId(inviteId)
+        && isValidTeamInvite(incoming(), inviteId)
+        && incoming().inviteId == existing().inviteId
+        && incoming().email == existing().email
+        && incoming().criadoEm == existing().criadoEm
+        && incoming().criadoPor == existing().criadoPor
+        && incoming().atualizadoEm == request.time;
+      allow delete: if isGoogleOwnerAdmin() && isValidId(inviteId);
+    }
+
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && (isOwner(adminId) || isModerator());
+      allow list: if isModerator();
+      allow create: if isValidId(adminId)
+        && isValidAdminDoc(incoming(), adminId)
+        && incoming().criadoEm == request.time
+        && incoming().criadoPor == request.auth.uid
+        && (
+          (isGoogleOwnerAdmin() && isOwner(adminId) && incoming().role == 'dono' && incoming().active == true)
+          || (isGoogleOwnerAdmin() && incoming().role != 'dono')
+          || (
+            isVerifiedGoogleUser()
+            && isOwner(adminId)
+            && incoming().email.lower() == request.auth.token.email.lower()
+            && incoming().role in ['admin', 'moderador']
+            && incoming().active == true
+            && matchesActiveInvite(incoming())
+          )
+        );
+      allow update: if isValidId(adminId)
+        && isValidAdminDoc(incoming(), adminId)
+        && incoming().uid == existing().uid
+        && incoming().criadoEm == existing().criadoEm
+        && incoming().criadoPor == existing().criadoPor
+        && (
+          (
+            isGoogleOwnerAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'email', 'role', 'roleLabel', 'inviteId', 'active', 'nota', 'atualizadoEm'
+            ])
+          )
+          || (
+            isVerifiedGoogleUser()
+            && isOwner(adminId)
+            && incoming().email.lower() == request.auth.token.email.lower()
+            && incoming().role in ['admin', 'moderador']
+            && incoming().active == true
+            && matchesActiveInvite(incoming())
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'email', 'role', 'roleLabel', 'inviteId', 'active', 'nota', 'atualizadoEm'
+            ])
+          )
+        );
+      allow delete: if isGoogleOwnerAdmin() && isValidId(adminId) && adminId != request.auth.uid;
+    }
+
+    function isValidDownloadCartItem(data, itemId) {
+      return data.keys().hasAll([
+          'itemId', 'name', 'type', 'typeLabel', 'version',
+          'size', 'program', 'fileUrl', 'addedAt'
+        ])
+        && data.keys().hasOnly([
+          'itemId', 'name', 'type', 'typeLabel', 'version',
+          'size', 'program', 'fileUrl', 'addedAt'
+        ])
+        && isValidId(data.itemId) && data.itemId == itemId && data.itemId.size() <= 64
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && data.type is string && data.type.size() >= 1 && data.type.size() <= 40
+        && data.typeLabel is string && data.typeLabel.size() >= 1 && data.typeLabel.size() <= 50
+        && data.version is string && data.version.size() >= 1 && data.version.size() <= 30
+        && isBoundedStr(data.size, 30)
+        && isBoundedStr(data.program, 60)
+        && data.fileUrl is string && data.fileUrl.size() >= 1 && data.fileUrl.size() <= 300
+        && data.addedAt is timestamp;
+    }
+
+    function isValidDownloadHistoryEntry(data, entryId) {
+      return data.keys().hasAll([
+          'entryId', 'itemId', 'name', 'type', 'typeLabel', 'version',
+          'size', 'program', 'fileUrl', 'downloadedAt'
+        ])
+        && data.keys().hasOnly([
+          'entryId', 'itemId', 'name', 'type', 'typeLabel', 'version',
+          'size', 'program', 'fileUrl', 'downloadedAt'
+        ])
+        && isValidId(data.entryId) && data.entryId == entryId && data.entryId.size() <= 80
+        && isValidId(data.itemId) && data.itemId.size() <= 64
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && data.type is string && data.type.size() >= 1 && data.type.size() <= 40
+        && data.typeLabel is string && data.typeLabel.size() >= 1 && data.typeLabel.size() <= 50
+        && data.version is string && data.version.size() >= 1 && data.version.size() <= 30
+        && isBoundedStr(data.size, 30)
+        && isBoundedStr(data.program, 60)
+        && data.fileUrl is string && data.fileUrl.size() >= 1 && data.fileUrl.size() <= 300
+        && data.downloadedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isModerator());
+      allow list: if isModerator();
+      allow create: if isSignedIn()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().plano == 'Gratuito'
+        && incoming().aulasAssistidas == 0
+        && incoming().projetos == 0
+        && incoming().diasAtivo == 1
+        && incoming().criadoEm == request.time
+        && incoming().atualizadoEm == request.time
+        && (!('email' in request.auth.token) || request.auth.token.email == null || incoming().email.lower() == request.auth.token.email.lower());
+      allow update: if isSignedIn()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfileEditableFields(incoming())
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().plano == existing().plano
+        && incoming().criadoEm == existing().criadoEm
+        && incoming().atualizadoEm == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'nome', 'username', 'foto', 'cargo', 'descricao',
+          'banner', 'avatar', 'instagram', 'youtube', 'behance', 'atualizadoEm'
+        ]);
+      allow delete: if false;
+
+      match /download_cart/{itemId} {
+        allow get, list: if isSignedIn() && isValidId(userId) && isOwner(userId);
+        allow create: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(itemId)
+          && isOwner(userId)
+          && isValidDownloadCartItem(incoming(), itemId)
+          && incoming().addedAt == request.time;
+        allow update: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(itemId)
+          && isOwner(userId)
+          && isValidDownloadCartItem(incoming(), itemId)
+          && incoming().itemId == existing().itemId
+          && incoming().addedAt == request.time;
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(itemId) && isOwner(userId);
+      }
+
+      match /download_history/{entryId} {
+        allow get, list: if isSignedIn() && isValidId(userId) && isOwner(userId);
+        allow create: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(entryId)
+          && isOwner(userId)
+          && isValidDownloadHistoryEntry(incoming(), entryId)
+          && incoming().downloadedAt == request.time;
+        allow update: if false;
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(entryId) && isOwner(userId);
+      }
+    }
+
+    function isValidCommunityPost(data) {
+      return data.keys().hasAll([
+          'authorUid', 'authorName', 'authorUsername', 'authorAvatar',
+          'authorPhoto', 'isAdminAuthor', 'topic', 'title', 'body',
+          'mediaUrl', 'pinned', 'likesCount', 'commentsCount',
+          'criadoEm', 'atualizadoEm'
+        ])
+        && data.keys().hasOnly([
+          'authorUid', 'authorName', 'authorUsername', 'authorAvatar',
+          'authorPhoto', 'isAdminAuthor', 'authorRoleTag', 'topic', 'title', 'body',
+          'mediaUrl', 'pinned', 'likesCount', 'commentsCount',
+          'criadoEm', 'atualizadoEm'
+        ])
+        && isValidId(data.authorUid)
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80
+        && data.authorUsername is string && data.authorUsername.size() >= 1 && data.authorUsername.size() <= 40
+        && isBoundedStr(data.authorAvatar, 200)
+        && isBoundedStr(data.authorPhoto, 500)
+        && data.isAdminAuthor is bool
+        && (!('authorRoleTag' in data) || isBoundedStr(data.authorRoleTag, 40))
+        && data.topic is string && data.topic in ['novidades', 'bastidores', 'dicas', 'duvidas', 'showcase']
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 120
+        && data.body is string && data.body.size() >= 2 && data.body.size() <= 1500
+        && isBoundedStr(data.mediaUrl, 500)
+        && data.pinned is bool
+        && data.likesCount is int && data.likesCount >= 0 && data.likesCount <= 1000000
+        && data.commentsCount is int && data.commentsCount >= 0 && data.commentsCount <= 1000000
+        && data.criadoEm is timestamp
+        && data.atualizadoEm is timestamp;
+    }
+
+    match /content/{sectionId} {
+      allow get, list: if true;
+      allow create: if isAdmin()
+        && isValidId(sectionId)
+        && isValidContentSection(incoming(), sectionId)
+        && incoming().atualizadoEm == request.time
+        && incoming().atualizadoPor == request.auth.uid;
+      allow update: if isAdmin()
+        && isValidId(sectionId)
+        && isValidContentSection(incoming(), sectionId)
+        && incoming().section == existing().section
+        && incoming().atualizadoEm == request.time
+        && incoming().atualizadoPor == request.auth.uid;
+      allow delete: if isAdmin() && isValidId(sectionId);
+    }
+
+    match /community_posts/{postId} {
+      allow get, list: if true;
+      allow create: if isVerifiedMember()
+        && isValidId(postId)
+        && isValidCommunityPost(incoming())
+        && incoming().authorUid == request.auth.uid
+        && (!incoming().isAdminAuthor || isModerator())
+        && (!('authorRoleTag' in incoming()) || incoming().authorRoleTag == '' || isModerator())
+        && (!incoming().pinned || isModerator())
+        && incoming().likesCount == 0
+        && incoming().commentsCount == 0
+        && incoming().criadoEm == request.time
+        && incoming().atualizadoEm == request.time;
+      allow update: if isValidId(postId)
+        && (
+          (
+            (isModerator() || (isVerifiedMember() && isOwner(existing().authorUid)))
+            && isValidCommunityPost(incoming())
+            && incoming().authorUid == existing().authorUid
+            && incoming().isAdminAuthor == existing().isAdminAuthor
+            && incoming().likesCount == existing().likesCount
+            && incoming().commentsCount == existing().commentsCount
+            && incoming().criadoEm == existing().criadoEm
+            && incoming().atualizadoEm == request.time
+            && (incoming().pinned == existing().pinned || isModerator())
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'topic', 'title', 'body', 'mediaUrl', 'pinned', 'atualizadoEm'
+            ])
+          )
+          || (
+            isVerifiedMember()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['likesCount'])
+            && incoming().likesCount is int
+            && incoming().likesCount >= 0
+            && (
+              (
+                incoming().likesCount == existing().likesCount + 1
+                && !exists(/databases/$(database)/documents/community_posts/$(postId)/likes/$(request.auth.uid))
+                && existsAfter(/databases/$(database)/documents/community_posts/$(postId)/likes/$(request.auth.uid))
+              )
+              || (
+                incoming().likesCount == existing().likesCount - 1
+                && exists(/databases/$(database)/documents/community_posts/$(postId)/likes/$(request.auth.uid))
+                && !existsAfter(/databases/$(database)/documents/community_posts/$(postId)/likes/$(request.auth.uid))
+              )
+            )
+          )
+          || (
+            isVerifiedMember()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['commentsCount'])
+            && incoming().commentsCount is int
+            && incoming().commentsCount >= 0
+            && (
+              incoming().commentsCount == existing().commentsCount + 1
+              || incoming().commentsCount == existing().commentsCount - 1
+            )
+          )
+        );
+      allow delete: if isValidId(postId)
+        && (isModerator() || (isVerifiedMember() && existing().authorUid == request.auth.uid));
+
+      match /likes/{userId} {
+        allow get: if isSignedIn() && isValidId(postId) && isValidId(userId) && (isOwner(userId) || isModerator());
+        allow list: if false;
+        allow create: if isVerifiedMember()
+          && isValidId(postId)
+          && isValidId(userId)
+          && isOwner(userId)
+          && exists(/databases/$(database)/documents/community_posts/$(postId))
+          && incoming().keys().hasAll(['uid', 'criadoEm'])
+          && incoming().keys().hasOnly(['uid', 'criadoEm'])
+          && incoming().uid == request.auth.uid
+          && incoming().criadoEm == request.time;
+        allow update: if false;
+        allow delete: if isVerifiedMember()
+          && isValidId(postId)
+          && isValidId(userId)
+          && (isOwner(userId) || isModerator());
+      }
+
+      match /comments/{commentId} {
+        allow get, list: if isValidId(postId);
+        allow create: if isVerifiedMember()
+          && isValidId(postId)
+          && isValidId(commentId)
+          && exists(/databases/$(database)/documents/community_posts/$(postId))
+          && incoming().keys().hasAll([
+            'postId', 'authorUid', 'authorName', 'authorUsername',
+            'authorAvatar', 'authorPhoto', 'isAdminAuthor', 'body', 'criadoEm'
+          ])
+          && incoming().keys().hasOnly([
+            'postId', 'authorUid', 'authorName', 'authorUsername',
+            'authorAvatar', 'authorPhoto', 'isAdminAuthor', 'authorRoleTag', 'body', 'criadoEm'
+          ])
+          && incoming().postId == postId
+          && incoming().authorUid == request.auth.uid
+          && incoming().authorName is string && incoming().authorName.size() >= 1 && incoming().authorName.size() <= 80
+          && incoming().authorUsername is string && incoming().authorUsername.size() >= 1 && incoming().authorUsername.size() <= 40
+          && isBoundedStr(incoming().authorAvatar, 200)
+          && isBoundedStr(incoming().authorPhoto, 500)
+          && incoming().isAdminAuthor is bool
+          && (!incoming().isAdminAuthor || isModerator())
+          && (!('authorRoleTag' in incoming()) || isBoundedStr(incoming().authorRoleTag, 40))
+          && (!('authorRoleTag' in incoming()) || incoming().authorRoleTag == '' || isModerator())
+          && incoming().body is string && incoming().body.size() >= 1 && incoming().body.size() <= 600
+          && incoming().criadoEm == request.time;
+        allow update: if false;
+        allow delete: if isValidId(postId)
+          && isValidId(commentId)
+          && (isModerator() || (isVerifiedMember() && existing().authorUid == request.auth.uid));
+      }
+    }
+  }
+}

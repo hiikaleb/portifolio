@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meu Perfil | hi_kaleb</title>
+<meta name="description" content="Perfil hi_kaleb: personalize seu card, avatar, banner e gerencie seus dados na plataforma.">
+<meta property="og:title" content="Meu Perfil | hi_kaleb">
+<meta property="og:description" content="Área do membro no portfólio hi_kaleb.">
+<meta property="og:image" content="">
+<link rel="icon" type="image/png" href="/assets/aistudio/HI_LOGO_bf57f0a8.png">
+<link rel="preload" href="/fonts/netflix-medium.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/netflix-regular.woff2" as="font" type="font/woff2" crossorigin>
+<script>try{var r=document.documentElement;if(sessionStorage.getItem('hikalebHeaderHint'))r.classList.add('af-has-session-hint');if(sessionStorage.getItem('hikalebPageSwitching')==='1')r.classList.add('af-page-entering');var t=JSON.parse(localStorage.getItem('hikalebBrandTheme')||'null');if(t&&t.accent){r.style.setProperty('--accent',t.accent);if(t.hi)r.style.setProperty('--accent-hi',t.hi);if(t.deep)r.style.setProperty('--accent-deep',t.deep);if(t.soft)r.style.setProperty('--accent-soft',t.soft);if(t.tint)r.style.setProperty('--accent-tint',t.tint);if(t.rgb)r.style.setProperty('--accent-rgb',t.rgb);}}catch{}</script>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-protected="true">
+
+<header class="site-header" id="header">
+  <div class="header-in">
+    <a href="/" class="brand"><img class="brand-img" src="/assets/aistudio/HI_LOGO_bf57f0a8.png" width="34" height="34" alt=""><span class="brand-text">hi_kaleb</span></a>
+    <nav id="nav" class="nav-pill" aria-label="Principal">
+      <span class="nav-pill-glider" aria-hidden="true"></span>
+      <a href="/">Início</a>
+      <a href="/projetos">Projetos</a>
+      <a href="/servicos">Serviços</a>
+      <a href="/downloads">Downloads</a>
+      <a href="/contato">Contato</a>
+    </nav>
+    <div class="header-actions">
+      <div class="search-wrap" id="search-wrap">
+        <button type="button" class="search-trigger" id="search-trigger" aria-label="Buscar no site" aria-expanded="false" aria-controls="search-inline-input">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        </button>
+        <input type="search" class="search-inline-input" id="search-inline-input" placeholder="Buscar projetos, serviços, downloads..." aria-label="Buscar no site" autocomplete="off">
+        <button type="button" class="search-clear" id="search-clear" aria-label="Fechar busca" tabindex="-1">×</button>
+        <div class="search-dropdown" id="search-dropdown" hidden>
+          <div class="search-chips" id="search-chips">
+            <button type="button" data-query="Motion">Motion</button>
+            <button type="button" data-query="Documentário">Documentário</button>
+            <button type="button" data-query="Vídeo">Vídeo</button>
+          </div>
+          <ul class="af-results" id="search-results"></ul>
+        </div>
+      </div>
+      <button type="button" class="header-login login-trigger" aria-haspopup="dialog" aria-controls="login-modal">Entrar</button>
+      <a class="btn-header-cta" href="/servicos">Contratar</a>
+      <button type="button" class="burger" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav"><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main class="pf-page">
+  <div class="pf-glow" aria-hidden="true"></div>
+  <div class="pf-shell">
+
+    <section class="pf-skeleton" id="pf-skeleton" aria-label="Carregando perfil">
+      <div class="pf-skel-box pf-skel-banner"></div>
+      <div class="pf-skel-circle"></div>
+      <div class="pf-skel-body">
+        <div class="pf-skel-line w-40"></div>
+        <div class="pf-skel-line w-25"></div>
+        <div class="pf-skel-line w-80"></div>
+        <div class="pf-skel-stats">
+          <div class="pf-skel-box"></div>
+          <div class="pf-skel-box"></div>
+          <div class="pf-skel-box"></div>
+        </div>
+      </div>
+    </section>
+
+    <article class="pf-card" id="pf-card" hidden>
+      <div class="pf-banner" id="pf-banner">
+        <div class="pf-banner-actions">
+          <button type="button" class="pf-pill-btn" id="pf-edit-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+            <span>Editar perfil</span>
+          </button>
+          <button type="button" class="pf-pill-btn pf-pill-danger" id="pf-logout-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+            <span>Sair</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="pf-avatar-row">
+        <div class="pf-avatar-ring">
+          <div class="pf-avatar-inner" id="pf-avatar"></div>
+        </div>
+        <span class="pf-plan-badge" id="pf-plan-badge" data-plan="Gratuito">Perfil Gratuito</span>
+      </div>
+
+      <div class="pf-body">
+        <div class="pf-verify-bar" id="pf-verify-bar" hidden>
+          <div class="pf-verify-copy">
+            <strong>Confirme seu e-mail</strong>
+            <span>Enviamos um link de verificação para <b id="pf-verify-email">seu e-mail</b>.</span>
+          </div>
+          <div class="pf-verify-actions">
+            <button type="button" class="pf-verify-btn" id="pf-resend-btn">Reenviar e-mail</button>
+            <button type="button" class="pf-verify-btn is-ghost" id="pf-check-verify-btn">Já verifiquei</button>
+          </div>
+          <p class="pf-verify-feedback" id="pf-verify-feedback" hidden></p>
+        </div>
+
+        <div id="pf-view-panel">
+          <div class="pf-identity">
+            <h1 class="pf-name" id="pf-name">Membro hi_kaleb</h1>
+            <div class="pf-handle-row">
+              <span class="pf-handle" id="pf-handle">@hikaleb</span>
+              <span class="pf-role-pill" id="pf-role">Editor de Vídeo &amp; Designer</span>
+              <button type="button" class="pf-uid-pill" id="pf-copy-uid" title="Copiar seu UID do Firebase">
+                <span>UID: <code id="pf-uid-val">—</code></span>
+              </button>
+            </div>
+            <p class="pf-bio" id="pf-bio">Acompanhando projetos, presets e recursos criativos no portfólio hi_kaleb.</p>
+          </div>
+
+          <div class="pf-stats" aria-label="Resumo do perfil">
+            <div class="pf-stat">
+              <strong id="pf-stat-aulas">0</strong>
+              <span>Referências salvas</span>
+            </div>
+            <div class="pf-stat">
+              <strong id="pf-stat-projetos">0</strong>
+              <span>Projetos</span>
+            </div>
+            <div class="pf-stat">
+              <strong id="pf-stat-dias">1</strong>
+              <span>Dias ativo</span>
+            </div>
+          </div>
+
+          <section class="pf-downloads-box" id="pf-downloads-box" aria-label="Meus Downloads" hidden>
+            <div class="pf-dl-head">
+              <div>
+                <strong>Meus Downloads</strong>
+                <span id="pf-dl-summary">0 no carrinho · 0 no histórico</span>
+              </div>
+              <div class="pf-dl-links">
+                <a href="/downloads?meus=1" class="pf-dl-link">Carrinho</a>
+                <a href="/downloads?meus=1&tab=historico" class="pf-dl-link is-ghost">Histórico</a>
+              </div>
+            </div>
+            <ul class="pf-dl-recent" id="pf-dl-recent"></ul>
+          </section>
+
+          <div class="pf-footer-bar">
+            <div class="pf-socials" id="pf-socials" aria-label="Redes sociais"></div>
+            <div class="pf-footer-actions" id="pf-footer-actions" hidden>
+              <a class="ct-btn ct-btn-discord" href="/comunidade">Comunidade <span aria-hidden="true">›</span></a>
+              <a class="ct-btn ct-btn-ghost" id="pf-meus-dl-btn" href="/downloads?meus=1" hidden>Meus Downloads <span aria-hidden="true">›</span></a>
+            </div>
+          </div>
+        </div>
+
+        <div class="pf-edit-panel" id="pf-edit-panel" hidden>
+          <div class="pf-picker-block">
+            <span class="pf-picker-label">Escolha o banner</span>
+            <div class="pf-banner-picker" id="pf-banner-picker"></div>
+          </div>
+
+          <div class="pf-picker-block">
+            <span class="pf-picker-label">Escolha seu ícone</span>
+            <div class="pf-avatar-picker" id="pf-avatar-picker"></div>
+          </div>
+
+          <form class="pf-edit-form" id="pf-edit-form" novalidate>
+            <div class="pf-edit-row-2">
+              <div class="pf-field">
+                <label for="pf-input-nome">Nome completo</label>
+                <input id="pf-input-nome" type="text" required maxlength="80" placeholder="Ex: Adson Kalebe">
+              </div>
+              <div class="pf-field">
+                <label for="pf-input-username">@usuário</label>
+                <input id="pf-input-username" type="text" required maxlength="36" placeholder="Ex: hi_kaleb">
+              </div>
+            </div>
+
+            <div class="pf-field">
+              <label for="pf-input-cargo">Cargo ou especialidade</label>
+              <input id="pf-input-cargo" type="text" maxlength="80" placeholder="Ex: Editor de Vídeo &amp; Designer">
+            </div>
+
+            <div class="pf-field">
+              <label for="pf-input-desc">Descrição</label>
+              <textarea id="pf-input-desc" maxlength="320" placeholder="Conte um pouco sobre seu estilo visual e trabalhos..."></textarea>
+            </div>
+
+            <div class="pf-edit-row-3">
+              <div class="pf-field">
+                <label for="pf-input-instagram">Instagram</label>
+                <input id="pf-input-instagram" type="text" maxlength="80" placeholder="usuario">
+              </div>
+              <div class="pf-field">
+                <label for="pf-input-youtube">YouTube</label>
+                <input id="pf-input-youtube" type="text" maxlength="80" placeholder="canal">
+              </div>
+              <div class="pf-field">
+                <label for="pf-input-behance">Behance</label>
+                <input id="pf-input-behance" type="text" maxlength="80" placeholder="portfolio">
+              </div>
+            </div>
+
+            <p class="pf-edit-msg" id="pf-edit-msg" hidden></p>
+
+            <div class="pf-edit-actions">
+              <button type="button" class="pf-btn-cancel" id="pf-cancel-btn">Cancelar</button>
+              <button type="submit" class="pf-btn-save" id="pf-save-btn">
+                <span class="af-btn-spinner" aria-hidden="true"></span>
+                <svg class="pf-save-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
+                <span class="pf-save-label">Salvar</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </article>
+
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="flogo-wrap"><img class="flogo" src="/assets/aistudio/HI_LOGO_bf57f0a8.png" width="54" height="54" alt="hi_kaleb" loading="lazy" decoding="async"><span class="flogo-text">hi_kaleb</span></div>
+  <p class="f-small">© 2026 hi_kaleb · Adson Kalebe — Barreiras-BA.</p>
+  <p>Adson Kalebe — Editor de Vídeo &amp; Designer</p>
+  <p>Edição, motion e design de Barreiras-BA.</p>
+  <p class="f-info">Informações para contato:<br>Discord: <a href="https://discord.gg/hikaleb" target="_blank" rel="noopener">@hi_kaleb</a><br><a href="mailto:adsonkalebe@gmail.com">adsonkalebe@gmail.com</a></p>
+  <p class="f-legal"><a href="/contato">Solicitar orçamento</a><a href="/projetos">Ver projetos</a><a href="/servicos">Serviços</a></p>
+</footer>
+
+<div class="af-modal af-auth-modal" id="login-modal" role="dialog" aria-modal="true" aria-labelledby="login-modal-title" hidden></div>
+
+<script src="/js/main.js"></script>
+<script type="module" src="/js/auth.js"></script>
+<script type="module" src="/js/profile.js"></script>
+<script type="module" src="/js/content.js"></script>
+</body>
+</html>

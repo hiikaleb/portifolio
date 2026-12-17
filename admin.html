@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel Admin | hi_kaleb</title>
+<meta name="description" content="Painel administrativo hi_kaleb para editar marca, menu, início, projetos, serviços, downloads, pacotes e contatos.">
+<link rel="icon" type="image/png" href="/assets/aistudio/HI_LOGO_bf57f0a8.png">
+<link rel="preload" href="/fonts/netflix-medium.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/netflix-regular.woff2" as="font" type="font/woff2" crossorigin>
+<script>try{var r=document.documentElement;if(sessionStorage.getItem('hikalebHeaderHint'))r.classList.add('af-has-session-hint');if(sessionStorage.getItem('hikalebPageSwitching')==='1')r.classList.add('af-page-entering');var t=JSON.parse(localStorage.getItem('hikalebBrandTheme')||'null');if(t&&t.accent){r.style.setProperty('--accent',t.accent);if(t.hi)r.style.setProperty('--accent-hi',t.hi);if(t.deep)r.style.setProperty('--accent-deep',t.deep);if(t.soft)r.style.setProperty('--accent-soft',t.soft);if(t.tint)r.style.setProperty('--accent-tint',t.tint);if(t.rgb)r.style.setProperty('--accent-rgb',t.rgb);}}catch{}</script>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-protected="true" data-admin-only="true">
+
+<header class="site-header" id="header">
+  <div class="header-in">
+    <a href="/" class="brand"><img class="brand-img" src="/assets/aistudio/HI_LOGO_bf57f0a8.png" width="34" height="34" alt=""><span class="brand-text">hi_kaleb</span></a>
+    <nav id="nav" class="nav-pill" aria-label="Principal">
+      <span class="nav-pill-glider" aria-hidden="true"></span>
+      <a href="/">Início</a>
+      <a href="/projetos">Projetos</a>
+      <a href="/servicos">Serviços</a>
+      <a href="/contato">Contato</a>
+    </nav>
+    <div class="header-actions">
+      <div class="search-wrap" id="search-wrap">
+        <button type="button" class="search-trigger" id="search-trigger" aria-label="Buscar no site" aria-expanded="false" aria-controls="search-inline-input">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        </button>
+        <input type="search" class="search-inline-input" id="search-inline-input" placeholder="Buscar projetos, serviços..." aria-label="Buscar no site" autocomplete="off">
+        <button type="button" class="search-clear" id="search-clear" aria-label="Fechar busca" tabindex="-1">×</button>
+        <div class="search-dropdown" id="search-dropdown" hidden>
+          <div class="search-chips" id="search-chips">
+            <button type="button" data-query="Motion">Motion</button>
+            <button type="button" data-query="Documentário">Documentário</button>
+            <button type="button" data-query="Vídeo">Vídeo</button>
+          </div>
+          <ul class="af-results" id="search-results"></ul>
+        </div>
+      </div>
+      <button type="button" class="header-login login-trigger" aria-haspopup="dialog" aria-controls="login-modal">Entrar</button>
+      <a class="btn-header-cta" href="/servicos">Contratar</a>
+      <button type="button" class="burger" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav"><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main class="adm-page">
+  <div class="adm-bg-canvas" aria-hidden="true">
+    <span class="adm-bg-orb is-a"></span>
+    <span class="adm-bg-orb is-b"></span>
+    <span class="adm-bg-orb is-c"></span>
+  </div>
+
+  <!-- Estado 1: Verificando permissões -->
+  <section class="adm-gate" id="adm-loading" aria-label="Verificando acesso">
+    <div class="adm-gate-card">
+      <span class="adm-gate-spinner" aria-hidden="true"></span>
+      <h1>Verificando acesso administrativo</h1>
+      <p>Validando sua sessão Google e permissões no Firestore...</p>
+    </div>
+  </section>
+
+  <!-- Estado 2: Acesso negado -->
+  <section class="adm-gate" id="adm-denied" hidden aria-label="Acesso negado">
+    <div class="adm-gate-card is-denied">
+      <div class="adm-denied-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.4-7 10-4-1.6-7-5.5-7-10V6l7-3z"/><path d="M9.5 9.5l5 5M14.5 9.5l-5 5"/></svg>
+      </div>
+      <h1>Acesso restrito</h1>
+      <p>Esta área é exclusiva para administradores autenticados com a conta <strong>Google</strong> autorizada do <strong>hi_kaleb</strong>.</p>
+      <p class="adm-denied-meta" id="adm-denied-meta">Verificando conta conectada...</p>
+      <div class="adm-denied-actions">
+        <button type="button" class="btn btn-red btn-sm" id="adm-google-btn">Entrar com Google</button>
+        <button type="button" class="btn btn-glass btn-sm" id="adm-retry-btn">Verificar novamente</button>
+        <a class="btn btn-glass btn-sm" href="/">Voltar para a Home</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Estado 3: Painel Administrativo -->
+  <div class="adm-shell" id="adm-shell" hidden>
+    <aside class="adm-sidebar" aria-label="Navegação do painel administrativo">
+      <div class="adm-side-head">
+        <div class="adm-side-brand">
+          <img class="adm-side-logo" src="/assets/aistudio/HI_LOGO_bf57f0a8.png" width="34" height="34" alt="hi_kaleb">
+          <div>
+            <strong>hi_kaleb Admin</strong>
+            <span>Estúdio &amp; CMS Completo</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="adm-nav" role="tablist" aria-label="Seções administrativas">
+        <div class="adm-nav-group">
+          <span class="adm-nav-group-label">Painel</span>
+          <button type="button" class="adm-nav-btn is-active" data-adm-tab="overview" role="tab" aria-selected="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>
+            <span>Visão geral</span>
+          </button>
+        </div>
+
+        <div class="adm-nav-group" id="adm-nav-editor-group">
+          <span class="adm-nav-group-label">Editor do Site</span>
+          <button type="button" class="adm-nav-btn" data-adm-tab="content" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h14"/><circle cx="18" cy="12" r="2.5"/></svg>
+            <span>Todas as Seções</span>
+          </button>
+          <button type="button" class="adm-nav-btn" data-adm-jump="navigation" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="5" rx="2.5"/><path d="M7 15h10M7 19h6"/></svg>
+            <span>Barras de Navegação</span>
+            <span class="adm-nav-badge" id="adm-side-nav-count">0</span>
+          </button>
+          <button type="button" class="adm-nav-btn" data-adm-jump="projects" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9.5l5 2.5-5 2.5z"/></svg>
+            <span>Vídeos Publicados</span>
+            <span class="adm-nav-badge" id="adm-side-videos-count">0</span>
+          </button>
+          <button type="button" class="adm-nav-btn" data-adm-jump="timeline" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/><rect x="6" y="4" width="6" height="4" rx="1"/><rect x="11" y="10" width="7" height="4" rx="1"/><rect x="4" y="16" width="8" height="4" rx="1"/></svg>
+            <span>Timeline NLE</span>
+            <span class="adm-nav-badge" id="adm-side-timeline-count">0</span>
+          </button>
+          <button type="button" class="adm-nav-btn" data-adm-jump="footer" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="14" width="18" height="5" rx="2"/><path d="M6 7h12M6 10h8"/></svg>
+            <span>Rodapé</span>
+          </button>
+        </div>
+
+        <div class="adm-nav-group">
+          <span class="adm-nav-group-label">Sistema</span>
+          <button type="button" class="adm-nav-btn" data-adm-tab="admins" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.4-7 10-4-1.6-7-5.5-7-10V6l7-3z"/><path d="M9.5 12.2l1.8 1.8 3.4-3.6"/></svg>
+            <span>Administradores</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="adm-side-foot">
+        <div class="adm-side-user">
+          <div class="adm-side-avatar" id="adm-side-avatar"></div>
+          <div class="adm-side-user-info">
+            <div class="adm-side-name-row">
+              <strong id="adm-side-name">Equipe</strong>
+              <span class="adm-role-pill" id="adm-side-role-pill" hidden></span>
+            </div>
+            <span id="adm-side-email">—</span>
+          </div>
+        </div>
+        <div class="adm-side-links">
+          <a href="/" class="adm-side-link">Ver site</a>
+          <button type="button" class="adm-side-link is-danger" id="adm-logout-btn">Sair</button>
+        </div>
+      </div>
+    </aside>
+
+    <section class="adm-main">
+      <!-- ============ TAB: VISÃO GERAL ============ -->
+      <div class="adm-panel is-active" id="adm-panel-overview" data-adm-panel="overview">
+        <header class="adm-header">
+          <div>
+            <p class="adm-kicker">Resumo em tempo real</p>
+            <h1>Visão geral</h1>
+          </div>
+          <div class="adm-header-actions">
+            <button type="button" class="adm-ghost-btn" data-adm-jump="navigation">Editar Navegação</button>
+            <button type="button" class="adm-ghost-btn" data-adm-jump="projects">Gerenciar Vídeos</button>
+            <button type="button" class="adm-ghost-btn" id="adm-refresh-overview">Atualizar dados</button>
+          </div>
+        </header>
+
+        <div class="adm-metrics adm-metrics-4">
+          <article class="adm-metric-card">
+            <span class="adm-metric-label">Total de contas</span>
+            <strong class="adm-metric-val" id="adm-stat-users">0</strong>
+            <small>Perfis registrados no Firestore</small>
+          </article>
+          <article class="adm-metric-card">
+            <span class="adm-metric-label">Novos nos últimos 7 dias</span>
+            <strong class="adm-metric-val is-accent" id="adm-stat-recent">0</strong>
+            <small>Cadastros na última semana</small>
+          </article>
+          <article class="adm-metric-card">
+            <span class="adm-metric-label">Vídeos publicados</span>
+            <strong class="adm-metric-val" id="adm-stat-videos">0</strong>
+            <small>Projetos ativos no portfólio</small>
+          </article>
+          <article class="adm-metric-card">
+            <span class="adm-metric-label">Seções no Firestore</span>
+            <strong class="adm-metric-val" id="adm-stat-sections">0 / 10</strong>
+            <small>Documentos em <code>content</code></small>
+          </article>
+        </div>
+
+        <article class="adm-card" id="adm-seed-card">
+          <div class="adm-card-head">
+            <div>
+              <h2>Conteúdo inicial no Firestore (Seed)</h2>
+              <p>Popule a coleção <code>content</code> com todos os textos, marca, barras de navegação, início, vídeos, serviços, downloads e contatos do <strong>hi_kaleb</strong>.</p>
+            </div>
+            <div class="adm-seed-actions">
+              <button type="button" class="adm-btn-red" id="adm-seed-btn">
+                <span class="af-btn-spinner" aria-hidden="true"></span>
+                <span>Popular conteúdo inicial</span>
+              </button>
+              <button type="button" class="adm-ghost-btn" id="adm-seed-reset-btn">Restaurar padrões</button>
+            </div>
+          </div>
+          <div class="adm-seed-pills" id="adm-seed-status"></div>
+          <p class="adm-feedback" id="adm-seed-feedback" hidden></p>
+        </article>
+
+        <article class="adm-card">
+          <div class="adm-card-head">
+            <div>
+              <h2>Contas recentes</h2>
+              <p>Últimos membros registrados no site.</p>
+            </div>
+          </div>
+          <div class="adm-table-wrap">
+            <table class="adm-table">
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>E-mail</th>
+                  <th>Perfil</th>
+                  <th>Cadastro</th>
+                </tr>
+              </thead>
+              <tbody id="adm-users-tbody">
+                <tr><td colspan="4" class="adm-empty-cell">Carregando usuários...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+
+      <!-- ============ TAB: EDITOR DO SITE ============ -->
+      <div class="adm-panel" id="adm-panel-content" data-adm-panel="content" hidden>
+        <header class="adm-header">
+          <div>
+            <p class="adm-kicker">Coleção Content · CMS Organizado</p>
+            <h1>Editor do Site</h1>
+          </div>
+          <div class="adm-seed-actions">
+            <button type="button" class="adm-btn-red" id="adm-preview-btn">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+              <span>Pré-visualizar</span>
+            </button>
+            <a href="/" class="adm-ghost-btn" target="_blank" rel="noopener">Abrir site ↗</a>
+          </div>
+        </header>
+
+        <!-- Controle completo e agrupado das abas -->
+        <div class="adm-tabs-deck" aria-label="Controle das abas do editor">
+          <div class="adm-tab-group">
+            <span class="adm-tab-group-title">Estrutura &amp; Marca</span>
+            <div class="adm-subtabs" role="tablist" aria-label="Estrutura e Marca">
+              <button type="button" class="adm-subtab is-active" data-content-tab="brand" role="tab" aria-selected="true">
+                <span>Marca &amp; SEO</span>
+              </button>
+              <button type="button" class="adm-subtab" data-content-tab="navigation" role="tab" aria-selected="false">
+                <span>Barras de Navegação</span>
+                <span class="adm-subtab-count" id="adm-tab-count-navigation">0</span>
+              </button>
+              <button type="button" class="adm-subtab" data-content-tab="footer" role="tab" aria-selected="false">
+                <span>Rodapé</span>
+                <span class="adm-subtab-count" id="adm-tab-count-footer">0</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="adm-tab-group">
+            <span class="adm-tab-group-title">Páginas &amp; Vídeos</span>
+            <div class="adm-subtabs" role="tablist" aria-label="Páginas e Vídeos">
+              <button type="button" class="adm-subtab" data-content-tab="projects" role="tab" aria-selected="false">
+                <span>Vídeos Publicados</span>
+                <span class="adm-subtab-count" id="adm-tab-count-projects">0</span>
+              </button>
+              <button type="button" class="adm-subtab" data-content-tab="timeline" role="tab" aria-selected="false">
+                <span>Timeline NLE</span>
+                <span class="adm-subtab-count" id="adm-tab-count-timeline">0</span>
+              </button>
+              <button type="button" class="adm-subtab" data-content-tab="hero" role="tab" aria-selected="false">
+                <span>Início (Hero)</span>
+                <span class="adm-subtab-count" id="adm-tab-count-hero">0</span>
+              </button>
+              <button type="button" class="adm-subtab" data-content-tab="series" role="tab" aria-selected="false">
+                <span>Vitrine Home</span>
+                <span class="adm-subtab-count" id="adm-tab-count-series">0</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="adm-tab-group">
+            <span class="adm-tab-group-title">Catálogo &amp; Contato</span>
+            <div class="adm-subtabs" role="tablist" aria-label="Catálogo e Contato">
+              <button type="button" class="adm-subtab" data-content-tab="services" role="tab" aria-selected="false">
+                <span>Serviços</span>
+                <span class="adm-subtab-count" id="adm-tab-count-services">0</span>
+              </button>
+              <button type="button" class="adm-subtab" data-content-tab="plugins" role="tab" aria-selected="false">
+                <span>Downloads &amp; Packs</span>
+                <span class="adm-subtab-count" id="adm-tab-count-plugins">0</span>
+              </button>
+              <button type="button" class="adm-subtab" data-content-tab="planos" role="tab" aria-selected="false">
+                <span>Pacotes</span>
+              </button>
+              <button type="button" class="adm-subtab" data-content-tab="links" role="tab" aria-selected="false">
+                <span>Contato &amp; Redes</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Barra de Controle da Aba Ativa -->
+        <div class="adm-tab-controls-bar" id="adm-tab-controls-bar">
+          <div class="adm-tab-controls-info">
+            <div class="adm-tab-title-row">
+              <strong id="adm-active-section-title">Marca &amp; SEO</strong>
+              <span class="adm-sync-meta" id="adm-section-sync-badge">Padrão</span>
+              <span class="adm-dirty-meta" id="adm-section-dirty-badge" hidden>Alterações não publicadas</span>
+            </div>
+            <p id="adm-active-section-desc">Identidade visual, paleta global de destaque, logos e metatags SEO.</p>
+          </div>
+          <div class="adm-tab-controls-actions">
+            <button type="button" class="adm-ghost-btn" id="adm-toggle-collapse-all" hidden>Recolher cartões</button>
+            <button type="button" class="adm-ghost-btn" id="adm-reset-section-btn">Restaurar seção</button>
+            <button type="button" class="adm-ghost-btn adm-preview-btn" id="adm-topbar-preview-btn">Pré-visualizar página</button>
+            <button type="button" class="adm-btn-red" id="adm-topbar-publish-btn">
+              <span class="af-btn-spinner" aria-hidden="true"></span>
+              <span>Publicar aba</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 1. MARCA & SEO -->
+        <form class="adm-card adm-form" id="adm-form-brand" data-content-panel="brand" novalidate>
+          <div class="adm-form-group">
+            <h3>Identidade Visual &amp; Cor Global</h3>
+            <div class="adm-grid-3">
+              <div class="adm-field">
+                <label for="brand-site-name">Nome da marca / site</label>
+                <input id="brand-site-name" type="text" maxlength="60" required placeholder="hi_kaleb">
+              </div>
+              <div class="adm-field">
+                <label for="brand-owner-headline">Título profissional</label>
+                <input id="brand-owner-headline" type="text" maxlength="120" required placeholder="Adson Kalebe — Editor de Vídeo &amp; Designer">
+              </div>
+              <div class="adm-field">
+                <label for="brand-accent-hex">Cor de destaque</label>
+                <div class="adm-color-row">
+                  <input id="brand-accent-picker" type="color" value="#8B5CF6" aria-label="Seletor de cor de destaque">
+                  <input id="brand-accent-hex" type="text" maxlength="20" value="#8B5CF6" placeholder="#8B5CF6">
+                </div>
+                <div class="adm-color-presets" id="adm-color-presets" role="group" aria-label="Cores rápidas">
+                  <button type="button" class="adm-color-swatch" data-accent-preset="#8B5CF6" data-color="#8B5CF6" style="--sw:#8B5CF6" title="Roxo hi_kaleb" aria-label="Roxo hi_kaleb"></button>
+                  <button type="button" class="adm-color-swatch" data-accent-preset="#EF4444" data-color="#EF4444" style="--sw:#EF4444" title="Vermelho Cinema" aria-label="Vermelho Cinema"></button>
+                  <button type="button" class="adm-color-swatch" data-accent-preset="#3B82F6" data-color="#3B82F6" style="--sw:#3B82F6" title="Azul Elétrico" aria-label="Azul Elétrico"></button>
+                  <button type="button" class="adm-color-swatch" data-accent-preset="#10B981" data-color="#10B981" style="--sw:#10B981" title="Esmeralda" aria-label="Esmeralda"></button>
+                  <button type="button" class="adm-color-swatch" data-accent-preset="#F97316" data-color="#F97316" style="--sw:#F97316" title="Laranja Studio" aria-label="Laranja Studio"></button>
+                  <button type="button" class="adm-color-swatch" data-accent-preset="#EC4899" data-color="#EC4899" style="--sw:#EC4899" title="Rosa Neon" aria-label="Rosa Neon"></button>
+                  <button type="button" class="adm-color-swatch" data-accent-preset="#EAB308" data-color="#EAB308" style="--sw:#EAB308" title="Dourado" aria-label="Dourado"></button>
+                </div>
+              </div>
+            </div>
+            <div class="adm-field">
+              <label for="brand-owner-sub">Subtítulo / Cidade</label>
+              <input id="brand-owner-sub" type="text" maxlength="160" placeholder="Edição, motion e design de Barreiras-BA">
+            </div>
+          </div>
+
+          <div class="adm-form-group">
+            <h3>Logos &amp; Favicon (Link ou Upload)</h3>
+            <div class="adm-grid-3">
+              <div class="adm-field">
+                <label for="brand-logo-url">Logo principal (cabeçalho)</label>
+                <div class="adm-upload-row">
+                  <input id="brand-logo-url" type="text" maxlength="2000" placeholder="Opcional (vazio = texto hi_kaleb)">
+                  <label class="adm-ghost-btn adm-upload-btn">Enviar<input type="file" accept=".svg,.png,.jpg,.jpeg,.webp" data-upload-target="brand-logo-url" data-preview-img="brand-logo-preview" hidden></label>
+                  <button type="button" class="adm-ghost-btn" data-clear-target="brand-logo-url">Limpar</button>
+                </div>
+                <img id="brand-logo-preview" class="adm-logo-preview" alt="Prévia da logo" hidden>
+                <div id="brand-logo-text-preview" class="adm-logo-text-preview">hi_kaleb</div>
+              </div>
+
+              <div class="adm-field">
+                <label for="brand-mark-url">Símbolo / Marca do rodapé</label>
+                <div class="adm-upload-row">
+                  <input id="brand-mark-url" type="text" maxlength="2000" placeholder="Opcional (vazio = texto hi_kaleb)">
+                  <label class="adm-ghost-btn adm-upload-btn">Enviar<input type="file" accept=".svg,.png,.jpg,.jpeg,.webp" data-upload-target="brand-mark-url" data-preview-img="brand-mark-preview" hidden></label>
+                  <button type="button" class="adm-ghost-btn" data-clear-target="brand-mark-url">Limpar</button>
+                </div>
+                <img id="brand-mark-preview" class="adm-logo-preview" alt="Prévia do símbolo" hidden>
+                <div id="brand-mark-text-preview" class="adm-logo-text-preview">hi_kaleb</div>
+              </div>
+
+              <div class="adm-field">
+                <label for="brand-favicon-url">Favicon (ícone da aba)</label>
+                <div class="adm-upload-row">
+                  <input id="brand-favicon-url" type="text" maxlength="2000" placeholder="Opcional (vazio = ícone padrão)">
+                  <label class="adm-ghost-btn adm-upload-btn">Enviar<input type="file" accept=".svg,.png,.ico,.webp" data-upload-target="brand-favicon-url" hidden></label>
+                  <button type="button" class="adm-ghost-btn" data-clear-target="brand-favicon-url">Limpar</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="adm-form-group">
+            <h3>Meta Tags &amp; Compartilhamento (SEO / OpenGraph)</h3>
+            <div class="adm-grid-2">
+              <div class="adm-field">
+                <label for="brand-meta-title">Meta Título</label>
+                <input id="brand-meta-title" type="text" maxlength="120" required>
+              </div>
+              <div class="adm-field">
+                <label for="brand-og-image">Imagem de compartilhamento (og:image)</label>
+                <div class="adm-upload-row">
+                  <input id="brand-og-image" type="text" maxlength="2000" placeholder="Opcional (/uploads/... ou URL)">
+                  <label class="adm-ghost-btn adm-upload-btn">Enviar<input type="file" accept=".png,.jpg,.jpeg,.webp" data-upload-target="brand-og-image" hidden></label>
+                </div>
+              </div>
+            </div>
+            <div class="adm-field">
+              <label for="brand-meta-desc">Meta Descrição</label>
+              <textarea id="brand-meta-desc" maxlength="320" required></textarea>
+            </div>
+          </div>
+
+          <p class="adm-feedback" id="adm-feedback-brand" hidden></p>
+          <div class="adm-form-foot">
+            <button type="button" class="adm-ghost-btn" data-trigger-preview>Pré-visualizar</button>
+            <button type="submit" class="adm-btn-red" id="adm-save-brand">
+              <span class="af-btn-spinner" aria-hidden="true"></span>
+              <span class="adm-save-label">Publicar Marca &amp; SEO</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- 2. BARRAS DE NAVEGAÇÃO (SEPARADO DO RODAPÉ) -->
+        <form class="adm-card adm-form" id="adm-form-navigation" data-content-panel="navigation" hidden novalidate>
+          <div class="adm-form-group">
+            <div class="adm-row-between">
+              <div>
+                <h3>Pré-visualização da Barra Superior</h3>
+                <p class="adm-subnote">Visualização em tempo real do cabeçalho flutuante exibido no topo do site.</p>
+              </div>
+              <span class="adm-inline-meta" id="adm-nav-summary-meta">0 links visíveis · 0 ocultos</span>
+            </div>
+            <div class="adm-nav-preview-stage" id="adm-nav-live-preview" aria-live="polite"></div>
+          </div>
+
+          <div class="adm-form-group">
+            <div class="adm-row-between">
+              <div>
+                <h3>Links da Barra Superior Principal</h3>
+                <p class="adm-subnote">Edite rótulos, rotas, visibilidade e ordem exata dos links dentro da barra em pílula.</p>
+              </div>
+              <button type="button" class="adm-btn-red adm-btn-sm" id="adm-add-nav-btn">+ Adicionar link</button>
+            </div>
+
+            <div class="adm-quick-presets" id="adm-nav-presets" role="group" aria-label="Atalhos para adicionar páginas">
+              <span class="adm-preset-label">Inserir página rápida:</span>
+              <button type="button" class="adm-preset-chip" data-nav-preset="Início|/">+ Início</button>
+              <button type="button" class="adm-preset-chip" data-nav-preset="Projetos|/projetos">+ Projetos</button>
+              <button type="button" class="adm-preset-chip" data-nav-preset="Serviços|/servicos">+ Serviços</button>
+              <button type="button" class="adm-preset-chip" data-nav-preset="Downloads|/downloads">+ Downloads</button>
+              <button type="button" class="adm-preset-chip" data-nav-preset="Contato|/contato">+ Contato</button>
+              <button type="button" class="adm-preset-chip" data-nav-preset="Comunidade|/comunidade">+ Comunidade</button>
+              <button type="button" class="adm-preset-chip" data-nav-preset="Meu Perfil|/perfil">+ Perfil</button>
+            </div>
+
+            <div class="adm-items-list" id="adm-nav-list"></div>
+          </div>
+
+          <div class="adm-form-group">
+            <h3>Barra de Busca &amp; Botão de Ação (CTA)</h3>
+            <div class="adm-grid-3">
+              <div class="adm-field">
+                <label for="nav-cta-label">Texto do botão CTA</label>
+                <input id="nav-cta-label" type="text" maxlength="60" required placeholder="Contratar">
+              </div>
+              <div class="adm-field">
+                <label for="nav-cta-href">Link do botão CTA</label>
+                <input id="nav-cta-href" type="text" maxlength="300" required placeholder="/servicos">
+                <div class="adm-inline-quick-links">
+                  <button type="button" data-fill-input="nav-cta-href:/servicos">/servicos</button>
+                  <button type="button" data-fill-input="nav-cta-href:/contato">/contato</button>
+                  <button type="button" data-fill-input="nav-cta-href:/downloads">/downloads</button>
+                </div>
+              </div>
+              <div class="adm-field">
+                <label for="nav-search-ph">Placeholder da barra de busca</label>
+                <input id="nav-search-ph" type="text" maxlength="80" placeholder="Buscar projetos, serviços, downloads...">
+              </div>
+            </div>
+          </div>
+
+          <p class="adm-feedback" id="adm-feedback-navigation" hidden></p>
+          <div class="adm-form-foot">
+            <button type="button" class="adm-ghost-btn" data-trigger-preview>Pré-visualizar</button>
+            <button type="submit" class="adm-btn-red" id="adm-save-navigation">
+              <span class="af-btn-spinner" aria-hidden="true"></span>
+              <span class="adm-save-label">Publicar Barras de Navegação</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- 2B. RODAPÉ (SEPARADO DAS BARRAS DE NAVEGAÇÃO) -->
+        <form class="adm-card adm-form" id="adm-form-footer" data-content-panel="footer" hidden novalidate>
+          <div class="adm-form-group">
+            <h3>Textos do Rodapé Global</h3>
+            <div class="adm-grid-2">
+              <div class="adm-field">
+                <label for="brand-footer-copy">Linha de copyright</label>
+                <input id="brand-footer-copy" type="text" maxlength="160" placeholder="© 2026 hi_kaleb · Adson Kalebe — Barreiras-BA.">
+              </div>
+              <div class="adm-field">
+                <label for="brand-footer-tag">Frase / Localização no rodapé</label>
+                <input id="brand-footer-tag" type="text" maxlength="160" placeholder="Edição, motion e design de Barreiras-BA.">
+              </div>
+            </div>
+          </div>
+
+          <div class="adm-form-group">
+            <div class="adm-row-between">
+              <div>
+                <h3>Links do Rodapé</h3>
+                <p class="adm-subnote">Atalhos exibidos na base de todas as páginas públicas do portfólio.</p>
+              </div>
+              <button type="button" class="adm-ghost-btn" id="adm-add-footer-link-btn">+ Adicionar link</button>
+            </div>
+            <div class="adm-items-list" id="adm-footer-links-list"></div>
+          </div>
+
+          <p class="adm-feedback" id="adm-feedback-footer" hidden></p>
+          <div class="adm-form-foot">
+            <button type="button" class="adm-ghost-btn" data-trigger-preview>Pré-visualizar</button>
+            <button type="submit" class="adm-btn-red" id="adm-save-footer">
+              <span class="af-btn-spinner" aria-hidden="true"></span>
+              <span class="adm-save-label">Publicar Rodapé</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- 3. VÍDEOS PUBLICADOS / PROJETOS -->
+        <form class="adm-card adm-form" id="adm-form-projects" data-content-panel="projects" hidden novalidate>
+          <!-- Resumo dos vídeos publicados -->
+          <div class="adm-vid-summary" id="adm-vid-summary">
+            <div class="adm-vid-stat">
+              <span>Total publicados</span>
+              <strong id="adm-vid-stat-total">0</strong>
+            </div>
+            <div class="adm-vid-stat">
+              <span>Com arquivo de vídeo</span>
+              <strong id="adm-vid-stat-video">0</strong>
+            </div>
+            <div class="adm-vid-stat">
+              <span>Com thumbnail própria</span>
+              <strong id="adm-vid-stat-thumb">0</strong>
+            </div>
+            <div class="adm-vid-stat">
+              <span>Em destaque na Home</span>
+              <strong id="adm-vid-stat-featured">0</strong>
+            </div>
+          </div>
+
+          <div class="adm-form-group">
+            <div class="adm-row-between">
+              <div>
+                <h3>Catálogo de Vídeos Publicados</h3>
+                <p class="adm-subnote">Os 6 primeiros itens aparecem nos Destaques do Portfólio na página inicial e todos ficam disponíveis na galeria <code>/projetos</code>.</p>
+              </div>
+              <button type="button" class="adm-btn-red adm-btn-sm" id="adm-add-project-btn">+ Publicar novo vídeo</button>
+            </div>
+
+            <!-- Filtros, busca e modo de visualização -->
+            <div class="adm-vid-toolbar">
+              <div class="adm-vid-cats" id="adm-vid-cat-filters" role="group" aria-label="Filtrar vídeos por categoria"></div>
+              <div class="adm-vid-controls">
+                <div class="adm-vid-search">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                  <input type="search" id="adm-proj-search" placeholder="Buscar vídeo por título, ferramenta ou slug..." autocomplete="off">
+                </div>
+                <div class="adm-view-switch" role="group" aria-label="Modo de exibição dos vídeos">
+                  <button type="button" class="adm-view-btn is-active" data-proj-view="grid" title="Visualização em grade">Grade</button>
+                  <button type="button" class="adm-view-btn" data-proj-view="list" title="Visualização em lista compacta">Lista</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="adm-items-list adm-vid-grid" id="adm-projects-list"></div>
+          </div>
+
+          <div class="adm-form-group">
+            <h3>Cabeçalho da Página de Projetos (<code>/projetos</code>)</h3>
+            <div class="adm-grid-2">
+              <div class="adm-field">
+                <label for="projects-hero-title">Título da página</label>
+                <input id="projects-hero-title" type="text" maxlength="120" required>
+              </div>
+              <div class="adm-field">
+                <label for="projects-hero-sub">Subtítulo da página</label>
+                <input id="projects-hero-sub" type="text" maxlength="320" required>
+              </div>
+            </div>
+          </div>
+
+          <p class="adm-feedback" id="adm-feedback-projects" hidden></p>
+          <div class="adm-form-foot">
+            <button type="button" class="adm-ghost-btn" data-trigger-preview>Pré-visualizar</button>
+            <button type="submit" class="adm-btn-red" id="adm-save-projects">
+              <span class="af-btn-spinner" aria-hidden="true"></span>
+              <span class="adm-save-label">Publicar Vídeos</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- 3B. TIMELINE NLE (SHOWREEL INTERATIVO) -->
+        <form class="adm-card adm-form" id="adm-form-timeline" data-content-panel="timeline" hidden novalidate>
+          <div id="adm-timeline-editor-mount"></div>
+          <p class="adm-feedback" id="adm-feedback-timeline" hidden></p>
+          <div class="adm-form-foot">
+            <button type="button" class="adm-ghost-btn" data-trigger-preview>Pré-visualizar</button>
+            <button type="submit" class="adm-btn-red" id="adm-save-timeline">
+              <span class="af-btn-spinner" aria-hidden="true"></span>
+              <span class="adm-save-label">Publicar Timeline NLE</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- 4. INÍCIO (HERO) -->
+        <form class="adm-card adm-form" id="adm-form-hero" data-content-panel="hero" hidden novalidate>
+          <div class="adm-form-group">
+            <div class="adm-row-between">
+              <h3>Slides do Hero (adicionar, remover, reordenar e trocar vídeo/capa)</h3>
+              <button type="button" class="adm-ghost-btn" id="adm-add-slide-btn">+ Adicionar slide</button>
+            </div>
+            <div class="adm-items-list" id="adm-hero-slides-list"></div>
+          </div>
+
+          <div class="adm-form-group">
+            <h3>Botões Padrão &amp; Card Lateral</h3>
+            <div class="adm-grid-2">
+              <div class="adm-field">
+                <label for="hero-cta1-label">Botão primário (texto)</label>
+                <input id="hero-cta1-label" type="text" maxlength="60" required>
+              </div>
+              <div class="adm-field">
+                <label for="hero-cta1-href">Botão primário (link)</label>
+                <input id="hero-cta1-href" type="text" maxlength="300" required>
+              </div>
+              <div class="adm-field">
+                <label for="hero-cta2-label">Botão secundário (texto)</label>
+                <input id="hero-cta2-label" type="text" maxlength="60" required>
+              </div>
+              <div class="adm-field">
+                <label for="hero-cta2-href">Botão secundário (link)</label>
+                <input id="hero-cta2-href" type="text" maxlength="300" required>
+              </div>
+            </div>
+            <div class="adm-grid-2">
+              <div class="adm-field">
+                <label for="hero-spot-kicker">Kicker do card lateral</label>
+                <input id="hero-spot-kicker" type="text" maxlength="40" required>
+              </div>
+              <div class="adm-field">
+                <label for="hero-spot-title">Título do card lateral</label>
+                <input id="hero-spot-title" type="text" maxlength="80" required>
+              </div>
+            </div>
+            <div class="adm-grid-3">
+              <div class="adm-field">
+                <label for="hero-spot-text">Texto do card lateral</label>
+                <input id="hero-spot-text" type="text" maxlength="240" required>
+              </div>
+              <div class="adm-field">
+                <label for="hero-spot-cta">Botão do card lateral</label>
+                <input id="hero-spot-cta" type="text" maxlength="60" required>
+              </div>
+              <div class="adm-field">
+                <label for="hero-spot-href">Link do card lateral</label>
+                <input id="hero-spot-href" type="text" maxlength="300">
+              </div>
+            </div>
+          </div>
+
+          <p class="adm-feedback" id="adm-feedback-hero" hidden></p>
+          <div class="adm-form-foot">
+            <button type="button" class="adm-ghost-btn" data-trigger-preview>Pré-visualizar</button>
+            <button type="submit" class="adm-btn-red" id="adm-save-hero">
+              <span class="af-btn-spinner" aria-hidden="true"></span>
+              <span class="adm-save-label">Publicar Início (Hero)</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- 5. VITRINE HOME (SERIES) -->
+        <form class="adm-card adm-form" id="adm-form-series" data-content-panel="series" hidden novalidate>
+          <div class="adm-form-group">
+            <h3>Títulos das Faixas da Home</h3>
+            <div class="adm-grid-3">
+              <div class="adm-field">
+                <label for="series-featured-title">Faixa destaque</label>
+                <input id="series-featured-title" type="text" maxlength="60" required>
+              </div>
+              <div class="adm-field">
+                <label for="series-highlights-title">Título Destaques do Portfólio</label>
+                <input id="series-highlights-title" type="text" maxlength="60" required>
+              </div>
+              <div class="adm-field">
+                <label for="series-highlights-cta">Link "Ver mais" (rodapé dos destaques)</label>
+                <input id="series-highlights-cta" type="text" maxlength="60" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="adm-form-group">
+            <div class="adm-row-between">
+              <h3>Números / Estatísticas da Home (opcional — ocultos quando vazios)</h3>
+              <button type="button" class="adm-ghost-btn" id="adm-add-stat-btn">+ Adicionar número</button>
+            </div>
+            <div class="adm-items-list" id="adm-series-stats-list"></div>
+          </div>
+
+          <div class="adm-form-group">
+            <h3>Categorias e Cards (#cat-0 a #cat-5)</h3>
+            <div class="adm-cat-bar">
+              <div class="adm-field">
+                <label for="series-cat-select">Categoria</label>
+                <select id="series-cat-select"></select>
+              </div>
+              <div class="adm-field">
+                <label for="series-cat-title">Título da categoria</label>
+                <input id="series-cat-title" type="text" maxlength="80" required>
+              </div>
+              <button type="button" class="adm-ghost-btn" id="adm-add-lesson-btn">+ Adicionar card</button>
+            </div>
+            <p class="adm-list-head"><span id="adm-lessons-count">0 itens nesta categoria</span></p>
+            <div class="adm-items-list" id="adm-lessons-list"></div>
+          </div>
+
+          <p class="adm-feedback" id="adm-feedback-series" hidden></p>
+          <div class="adm-form-foot">
+            <button type="button" class="adm-ghost-btn" data-trigger-preview>Pré-visualizar</button>
+            <button type="submit" class="adm-btn-red" id="adm-save-series">
+              <span class="af-btn-spinner" aria-hidden="true"></span>
+              <span class="adm-save-label">Publicar Vitrine Home</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- 6. SERVIÇOS -->
+        <form class="adm-card adm-form" id="adm-form-services" data-content-panel="services" hidden novalidate>
+          <div class="adm-form-group">
+            <h3>Cabeçalho &amp; Banner da Página de Serviços</h3>
+            <div class="adm-grid-2">
+              <div class="adm-field">
+                <label for="services-hero-title">Título da página</label>
+                <input id="services-hero-title" type="text" maxlength="120" required>
+              </div>
+              <div class="adm-field">
+                <label for="services-hero-sub">Subtítulo da página</label>
+                <input id="services-hero-sub" type="text" maxlength="320" required>
+              </div>
+              <div class="adm-field">
+                <label for="services-banner-head">Título do banner final</label>
+                <input id="services-banner-head" type="text" maxlength="160">
+              </div>
+              <div class="adm-field">
+                <label for="services-banner-sub">Texto do banner final</label>
+                <input id="services-banner-sub" type="text" maxlength="260">
+              </div>
+              <div class="adm-field">
+                <label for="services-banner-cta-label">Botão do banner</label>
+                <input id="services-banner-cta-label" type="text" maxlength="60">
+              </div>
+              <div class="adm-field">
+                <label for="services-banner-cta-href">Link do botão</label>
+                <input id="services-banner-cta-href" type="text" maxlength="300">
+              </div>
+            </div>
+          </div>
+
+          <div class="adm-form-group">
+            <div class="adm-row-between">
+              <h3>Lista de Serviços (título, descrição, ícone e preço opcional)</h3>
+              <button type="button" class="adm-ghost-btn" id="adm-add-service-btn">+ Adicionar serviço</button>
+            </div>
+            <div class="adm-items-list" id="adm-services-list"></div>
+          </div>
+
+          <p class="adm-feedback" id="adm-feedback-services" hidden></p>
+          <div class="adm-form-foot">
+            <button type="button" class="adm-ghost-btn" data-trigger-preview>Pré-visualizar</button>
+            <button type="submit" class="adm-btn-red" id="adm-save-services">
+              <span class="af-btn-spinner" aria-hidden="true"></span>
+              <span class="adm-save-label">Publicar Serviços</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- 7. DOWNLOADS & PACKS -->
+        <form class="adm-card adm-form" id="adm-form-plugins" data-content-panel="plugins" hidden novalidate>
+          <div class="adm-form-group">
+            <h3>Modal &amp; Destaque de Downloads</h3>
+            <div class="adm-grid-3">
+              <div class="adm-field">
+                <label for="plugins-modal-title">Título do modal</label>
+                <input id="plugins-modal-title" type="text" maxlength="120" required>
+              </div>
+              <div class="adm-field">
+                <label for="plugins-modal-cta">Botão principal do modal</label>
+                <input id="plugins-modal-cta" type="text" maxlength="80" required>
+              </div>
+              <div class="adm-field">
+                <label for="plugins-modal-href">Link do botão do modal</label>
+                <input id="plugins-modal-href" type="text" maxlength="300">
+              </div>
+            </div>
+            <div class="adm-field">
+              <label for="plugins-modal-sub">Subtítulo do modal</label>
+              <textarea id="plugins-modal-sub" maxlength="300" required></textarea>
+            </div>
+            <div class="adm-grid-2">
+              <div class="adm-field">
+                <label for="plugins-card-badge">Selo em Downloads</label>
+                <input id="plugins-card-badge" type="text" maxlength="60" required>
+              </div>
+              <div class="adm-field">
+                <label for="plugins-card-title">Título em Downloads</label>
+                <input id="plugins-card-title" type="text" maxlength="100" required>
+              </div>
+            </div>
+            <div class="adm-field">
+              <label for="plugins-card-desc">Descrição em Downloads</label>
+              <textarea id="plugins-card-desc" maxlength="300" required></textarea>
+            </div>
+          </div>
+
+          <div class="adm-form-group">
+            <div class="adm-row-between">
+              <h3>Packs, Presets, Plugins, Templates &amp; Arquivos</h3>
+              <button type="button" class="adm-ghost-btn" id="adm-add-plugin-btn">+ Adicionar item</button>
+            </div>
+            <div class="adm-items-list" id="adm-plugins-list"></div>
+          </div>
+
+          <p class="adm-feedback" id="adm-feedback-plugins" hidden></p>
+          <div class="adm-form-foot">
+            <button type="button" class="adm-ghost-btn" data-trigger-preview>Pré-visualizar</button>
+            <button type="submit" class="adm-btn-red" id="adm-save-plugins">
+              <span class="af-btn-spinner" aria-hidden="true"></span>
+              <span class="adm-save-label">Publicar Downloads</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- 8. PACOTES -->
+        <form class="adm-card adm-form" id="adm-form-planos" data-content-panel="planos" hidden novalidate>
+          <div class="adm-form-group">
+            <h3>Seção Biblioteca de Recursos (Home)</h3>
+            <div class="adm-grid-2">
+              <div class="adm-field">
+                <label for="planos-pack-sub">Subtítulo</label>
+                <input id="planos-pack-sub" type="text" maxlength="80" required>
+              </div>
+              <div class="adm-field">
+                <label for="planos-pack-cta1">Botão primário (texto)</label>
+                <input id="planos-pack-cta1" type="text" maxlength="60" required>
+              </div>
+              <div class="adm-field">
+                <label for="planos-pack-cta1-href">Botão primário (link)</label>
+                <input id="planos-pack-cta1-href" type="text" maxlength="300">
+              </div>
+              <div class="adm-field">
+                <label for="planos-pack-cta2">Botão secundário (texto)</label>
+                <input id="planos-pack-cta2" type="text" maxlength="60" required>
+              </div>
+            </div>
+            <div class="adm-grid-2">
+              <div class="adm-field">
+                <label for="planos-pack-desc">Descrição</label>
+                <textarea id="planos-pack-desc" maxlength="320" required></textarea>
+              </div>
+              <div class="adm-field">
+                <label for="planos-pack-cta2-href">Botão secundário (link)</label>
+                <input id="planos-pack-cta2-href" type="text" maxlength="300">
+              </div>
+            </div>
+          </div>
+
+          <div class="adm-form-group">
+            <h3>Cards de Pacotes &amp; Chamada Final</h3>
+            <div class="adm-grid-4">
+              <div class="adm-field">
+                <label for="planos-padrao-label">Título Pacote 1</label>
+                <input id="planos-padrao-label" type="text" maxlength="60" required>
+              </div>
+              <div class="adm-field">
+                <label for="planos-padrao-price">Valor Pacote 1</label>
+                <input id="planos-padrao-price" type="text" maxlength="40" required>
+              </div>
+              <div class="adm-field">
+                <label for="planos-premium-label">Título Pacote 2</label>
+                <input id="planos-premium-label" type="text" maxlength="60" required>
+              </div>
+              <div class="adm-field">
+                <label for="planos-premium-price">Valor Pacote 2</label>
+                <input id="planos-premium-price" type="text" maxlength="40" required>
+              </div>
+            </div>
+            <div class="adm-grid-4">
+              <div class="adm-field">
+                <label for="planos-pix-tag">Subtexto Pacote 1</label>
+                <input id="planos-pix-tag" type="text" maxlength="80" required>
+              </div>
+              <div class="adm-field">
+                <label for="planos-normal-tag">Subtexto Pacote 2</label>
+                <input id="planos-normal-tag" type="text" maxlength="80" required>
+              </div>
+              <div class="adm-field">
+                <label for="planos-cta-label">Botão dos cards</label>
+                <input id="planos-cta-label" type="text" maxlength="60" required>
+              </div>
+              <div class="adm-field">
+                <label for="planos-cta-href">Link dos cards</label>
+                <input id="planos-cta-href" type="text" maxlength="300" required>
+              </div>
+            </div>
+            <div class="adm-grid-2">
+              <div class="adm-field">
+                <label for="planos-bottom-head">Chamada final (Dúvidas)</label>
+                <input id="planos-bottom-head" type="text" maxlength="120" required>
+              </div>
+              <div class="adm-field">
+                <label for="planos-bottom-cta">Botão final (Discord)</label>
+                <input id="planos-bottom-cta" type="text" maxlength="60" required>
+              </div>
+            </div>
+          </div>
+
+          <p class="adm-feedback" id="adm-feedback-planos" hidden></p>
+          <div class="adm-form-foot">
+            <button type="button" class="adm-ghost-btn" data-trigger-preview>Pré-visualizar</button>
+            <button type="submit" class="adm-btn-red" id="adm-save-planos">
+              <span class="af-btn-spinner" aria-hidden="true"></span>
+              <span class="adm-save-label">Publicar Pacotes</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- 9. CONTATOS & REDES -->
+        <form class="adm-card adm-form" id="adm-form-links" data-content-panel="links" hidden novalidate>
+          <div class="adm-form-group">
+            <h3>Discord, E-mail &amp; Redes Sociais</h3>
+            <div class="adm-grid-2">
+              <div class="adm-field">
+                <label for="links-discord-handle">Discord (@usuário ou servidor)</label>
+                <input id="links-discord-handle" type="text" maxlength="80" required placeholder="@hi_kaleb">
+              </div>
+              <div class="adm-field">
+                <label for="links-discord-url">URL do Discord (convite ou perfil)</label>
+                <input id="links-discord-url" type="url" maxlength="300" required placeholder="https://discord.gg/hikaleb">
+              </div>
+              <div class="adm-field">
+                <label for="links-email">E-mail de contato</label>
+                <input id="links-email" type="email" maxlength="120" required>
+              </div>
+              <div class="adm-field">
+                <label for="links-insta-handle">@ Instagram</label>
+                <input id="links-insta-handle" type="text" maxlength="80" required>
+              </div>
+              <div class="adm-field">
+                <label for="links-insta-url">URL Instagram</label>
+                <input id="links-insta-url" type="url" maxlength="300" required>
+              </div>
+              <div class="adm-field">
+                <label for="links-linkedin-handle">Rótulo LinkedIn</label>
+                <input id="links-linkedin-handle" type="text" maxlength="80" placeholder="linkedin.com/in/adsonkalebe">
+              </div>
+              <div class="adm-field">
+                <label for="links-linkedin-url">URL LinkedIn</label>
+                <input id="links-linkedin-url" type="url" maxlength="300" placeholder="https://www.linkedin.com/in/adsonkalebe">
+              </div>
+              <div class="adm-field">
+                <label for="links-github-handle">Rótulo GitHub</label>
+                <input id="links-github-handle" type="text" maxlength="80" placeholder="github.com/hikaleb">
+              </div>
+              <div class="adm-field">
+                <label for="links-github-url">URL GitHub</label>
+                <input id="links-github-url" type="url" maxlength="300" placeholder="https://github.com/hikaleb">
+              </div>
+              <div class="adm-field">
+                <label for="links-yt-url">URL YouTube</label>
+                <input id="links-yt-url" type="url" maxlength="300" required>
+              </div>
+              <div class="adm-field">
+                <label for="links-ch-url">URL Comunidade / Canal</label>
+                <input id="links-ch-url" type="url" maxlength="300" required>
+              </div>
+              <div class="adm-field">
+                <label for="links-ch-title">Título Comunidade</label>
+                <input id="links-ch-title" type="text" maxlength="80" required>
+              </div>
+              <div class="adm-field">
+                <label for="links-ch-desc">Descrição Comunidade</label>
+                <input id="links-ch-desc" type="text" maxlength="240" required>
+              </div>
+            </div>
+          </div>
+
+          <p class="adm-feedback" id="adm-feedback-links" hidden></p>
+          <div class="adm-form-foot">
+            <button type="button" class="adm-ghost-btn" data-trigger-preview>Pré-visualizar</button>
+            <button type="submit" class="adm-btn-red" id="adm-save-links">
+              <span class="af-btn-spinner" aria-hidden="true"></span>
+              <span class="adm-save-label">Publicar Contatos</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- ============ TAB: ADMINISTRADORES & EQUIPE ============ -->
+      <div class="adm-panel" id="adm-panel-admins" data-adm-panel="admins" hidden>
+        <header class="adm-header">
+          <div>
+            <p class="adm-kicker">Controle de acesso Google</p>
+            <h1>Equipe &amp; Administradores</h1>
+          </div>
+        </header>
+
+        <article class="adm-card">
+          <div class="adm-card-head">
+            <div>
+              <h2>Hierarquia &amp; Donos da Plataforma</h2>
+              <p>As contas Google verificadas <code>adsonkaleber@gmail.com</code> e <code>adsonkalebe@gmail.com</code> possuem acesso total como <strong>Dono</strong>. Abaixo você pode autorizar qualquer Gmail como <strong>Admin</strong> ou <strong>Moderador</strong> — basta a pessoa entrar com Google.</p>
+            </div>
+            <div class="adm-owner-badges">
+              <span class="adm-role-pill" data-role="dono">Dono · adsonkaleber@gmail.com</span>
+              <span class="adm-role-pill" data-role="dono">Dono · adsonkalebe@gmail.com</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="adm-card" id="adm-invite-card">
+          <div class="adm-card-head">
+            <div>
+              <h2>Autorizar Gmail na Equipe</h2>
+              <p>Adicione um e-mail Google e escolha se terá acesso de <strong>Admin</strong> (edita site e uploads) ou <strong>Moderador</strong> (acessa áreas em desenvolvimento e modera a comunidade). Assim que a conta logar com Google, o cargo ativa na hora.</p>
+            </div>
+          </div>
+
+          <form class="adm-invite-form" id="adm-invite-form" novalidate>
+            <div class="adm-grid-3">
+              <div class="adm-field">
+                <label for="adm-invite-email">Gmail autorizado</label>
+                <input id="adm-invite-email" type="email" required maxlength="120" placeholder="exemplo@gmail.com">
+              </div>
+              <div class="adm-field">
+                <label for="adm-invite-role">Cargo de permissão</label>
+                <select id="adm-invite-role">
+                  <option value="moderador">Moderador (Comunidade &amp; Downloads)</option>
+                  <option value="admin">Admin (Editor do Site &amp; Uploads)</option>
+                </select>
+              </div>
+              <div class="adm-field">
+                <label for="adm-invite-tag">Tag exibida</label>
+                <input id="adm-invite-tag" type="text" maxlength="40" placeholder="Moderador">
+              </div>
+            </div>
+
+            <div class="adm-invite-foot">
+              <div class="adm-field" style="flex:1;min-width:200px">
+                <label for="adm-invite-nota">Observação (opcional)</label>
+                <input id="adm-invite-nota" type="text" maxlength="160" placeholder="Ex: Editor convidado, Moderação de comunidade...">
+              </div>
+              <button type="submit" class="adm-btn-red" id="adm-invite-submit">
+                <span class="af-btn-spinner" aria-hidden="true"></span>
+                <span>Autorizar e-mail</span>
+              </button>
+            </div>
+          </form>
+          <p class="adm-feedback" id="adm-invite-feedback" hidden></p>
+        </article>
+
+        <article class="adm-card">
+          <div class="adm-card-head">
+            <div>
+              <h2>Convites Autorizados por Gmail (<code>team_invites</code>)</h2>
+              <p>Altere cargo, tag personalizada, pause ou remova permissões a qualquer momento.</p>
+            </div>
+          </div>
+          <div class="adm-table-wrap">
+            <table class="adm-table">
+              <thead>
+                <tr>
+                  <th>Gmail</th>
+                  <th>Cargo</th>
+                  <th>Tag</th>
+                  <th>Nota</th>
+                  <th>Status</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="adm-invites-tbody">
+                <tr><td colspan="6" class="adm-empty-cell">Carregando convites...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="adm-card">
+          <div class="adm-card-head">
+            <div>
+              <h2>Contas Ativas na Coleção <code>admins</code></h2>
+              <p>Usuários que já autenticaram via Google com cargo de Dono, Admin ou Moderador.</p>
+            </div>
+          </div>
+          <div class="adm-table-wrap">
+            <table class="adm-table">
+              <thead>
+                <tr>
+                  <th>UID</th>
+                  <th>E-mail</th>
+                  <th>Cargo / Tag</th>
+                  <th>Nota</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="adm-admins-tbody">
+                <tr><td colspan="5" class="adm-empty-cell">Carregando equipe...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- Modal de Pré-visualização antes de publicar -->
+<div class="af-modal" id="adm-preview-modal" role="dialog" aria-modal="true" aria-labelledby="adm-preview-title" hidden>
+  <div class="af-modal-box adm-preview-box">
+    <div class="adm-preview-toolbar">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <strong id="adm-preview-title">Pré-visualização do Rascunho</strong>
+        <select id="adm-preview-page" aria-label="Página para pré-visualizar">
+          <option value="/">Início (/)</option>
+          <option value="/projetos">Projetos (/projetos)</option>
+          <option value="/servicos">Serviços (/servicos)</option>
+          <option value="/downloads">Downloads (/downloads)</option>
+          <option value="/comunidade">Comunidade (/comunidade)</option>
+          <option value="/contato">Contato (/contato)</option>
+        </select>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <button type="button" class="adm-ghost-btn is-active" data-preview-device="desktop">Desktop</button>
+        <button type="button" class="adm-ghost-btn" data-preview-device="mobile">Celular (390px)</button>
+        <button type="button" class="af-close" data-close-modal aria-label="Fechar pré-visualização">×</button>
+      </div>
+    </div>
+    <div class="adm-preview-frame-wrap">
+      <iframe id="adm-preview-iframe" class="adm-preview-frame" title="Pré-visualização do site hi_kaleb"></iframe>
+    </div>
+  </div>
+</div>
+
+<div class="af-modal af-auth-modal" id="login-modal" role="dialog" aria-modal="true" aria-labelledby="login-modal-title" hidden></div>
+
+<script src="/js/main.js"></script>
+<script type="module" src="/js/auth.js"></script>
+<script type="module" src="/js/admin.js"></script>
+</body>
+</html>

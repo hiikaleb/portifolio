@@ -1,11 +1,12 @@
-<div align="center">
+# hi_kaleb Portfolio
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Portfólio e vitrine criativa de Adson Kalebe (`hi_kaleb`), com páginas dinâmicas alimentadas via Firebase Firestore e painel administrativo próprio.
 
-  <h1>Built with AI Studio</h2>
-
-  <p>The fastest path from prompt to production with Gemini.</p>
-
-  <a href="https://aistudio.google.com/apps">Start building</a>
-
-</div>
+## Estrutura
+- `index.html`: Vitrine principal, carrossel hero, destaques, pack e depoimentos.
+- `projetos.html`: Catálogo filtrável de projetos audiovisuais.
+- `servicos.html`: Lista de serviços e contratação direta.
+- `downloads.html`: Presets, packs e recursos para download.
+- `contato.html`: Canais diretos (WhatsApp, Instagram, e-mail, LinkedIn e GitHub).
+- `perfil.html`: Perfil do usuário autenticado via Google.
+- `admin.html`: Painel administrativo restrito ao proprietário (`adsonkalebe@gmail.com`).

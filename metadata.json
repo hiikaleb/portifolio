@@ -1,0 +1,8 @@
+{
+  "name": "Afterflix",
+  "description": "Afterflix — Plataforma de motion design, VFX, edições hypadas, plugins e recursos exclusivos da Shadow Producer.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

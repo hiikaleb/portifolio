@@ -1,0 +1,39 @@
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "server.js",
+      "package.json",
+      "package-lock.json",
+      "bun.lock",
+      "eslint.config.js",
+      "security_spec.md",
+      "firebase-blueprint.json",
+      "firestore.rules",
+      "metadata.json",
+      "README.md",
+      "Executar-Setup-GitHub-v2.bat",
+      "Setup-GitHub-v2.ps1"
+    ],
+    "rewrites": [
+      {
+        "source": "/admin",
+        "destination": "/admin.html"
+      },
+      {
+        "source": "/perfil",
+        "destination": "/perfil.html"
+      },
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  }
+}

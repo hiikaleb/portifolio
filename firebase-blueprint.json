@@ -1,0 +1,314 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Perfil do usuário armazenado no Firestore em users/{userId}.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "nome": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 120 },
+        "username": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "foto": { "type": "string", "maxLength": 500 },
+        "cargo": { "type": "string", "maxLength": 80 },
+        "descricao": { "type": "string", "maxLength": 320 },
+        "banner": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "avatar": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "plano": { "type": "string", "enum": ["Gratuito", "Padrao", "Premium"], "maxLength": 30 },
+        "aulasAssistidas": { "type": "integer" },
+        "projetos": { "type": "integer" },
+        "diasAtivo": { "type": "integer" },
+        "instagram": { "type": "string", "maxLength": 80 },
+        "youtube": { "type": "string", "maxLength": 80 },
+        "behance": { "type": "string", "maxLength": 80 },
+        "criadoEm": { "type": "string", "format": "date-time" },
+        "atualizadoEm": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid", "nome", "email", "username", "foto", "cargo", "descricao",
+        "banner", "avatar", "plano", "aulasAssistidas", "projetos",
+        "diasAtivo", "instagram", "youtube", "behance", "criadoEm", "atualizadoEm"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Registro administrativo e de moderação em admins/{adminId}.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["dono", "admin", "moderador"], "maxLength": 20 },
+        "roleLabel": { "type": "string", "maxLength": 40 },
+        "inviteId": { "type": "string", "maxLength": 128 },
+        "active": { "type": "boolean" },
+        "nota": { "type": "string", "maxLength": 160 },
+        "criadoEm": { "type": "string", "format": "date-time" },
+        "criadoPor": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "atualizadoEm": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "active", "criadoEm", "criadoPor"]
+    },
+    "TeamInvite": {
+      "title": "TeamInvite",
+      "description": "Convite e cargo pré-autorizado por Gmail gerenciado pelo Dono em team_invites/{inviteId}.",
+      "type": "object",
+      "properties": {
+        "inviteId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["admin", "moderador"], "maxLength": 20 },
+        "roleLabel": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "active": { "type": "boolean" },
+        "nota": { "type": "string", "maxLength": 160 },
+        "criadoEm": { "type": "string", "format": "date-time" },
+        "criadoPor": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "atualizadoEm": { "type": "string", "format": "date-time" }
+      },
+      "required": ["inviteId", "email", "role", "roleLabel", "active", "criadoEm", "criadoPor", "atualizadoEm"]
+    },
+    "ContentSection": {
+      "title": "ContentSection",
+      "description": "Seção dinâmica de conteúdo público do site hi_kaleb armazenada em content/{sectionId}.",
+      "type": "object",
+      "properties": {
+        "section": {
+          "type": "string",
+          "enum": ["brand", "navigation", "hero", "series", "timeline", "projects", "services", "plugins", "planos", "links"],
+          "maxLength": 40
+        },
+        "siteName": { "type": "string", "maxLength": 60 },
+        "ownerHeadline": { "type": "string", "maxLength": 120 },
+        "ownerSubtitle": { "type": "string", "maxLength": 160 },
+        "logoUrl": { "type": "string", "maxLength": 2000 },
+        "logoMarkUrl": { "type": "string", "maxLength": 2000 },
+        "faviconUrl": { "type": "string", "maxLength": 2000 },
+        "customNoMark": { "type": "boolean" },
+        "customNoFavicon": { "type": "boolean" },
+        "accentColor": { "type": "string", "maxLength": 20 },
+        "footerTagline": { "type": "string", "maxLength": 160 },
+        "footerCopyright": { "type": "string", "maxLength": 160 },
+        "footerLegalLinks": { "type": "array" },
+        "metaTitle": { "type": "string", "maxLength": 120 },
+        "metaDescription": { "type": "string", "maxLength": 320 },
+        "ogImage": { "type": "string", "maxLength": 2000 },
+
+        "items": { "type": "array" },
+        "ctaLabel": { "type": "string", "maxLength": 60 },
+        "ctaHref": { "type": "string", "maxLength": 300 },
+        "searchPlaceholder": { "type": "string", "maxLength": 80 },
+
+        "slides": { "type": "array" },
+        "ctaPrimaryLabel": { "type": "string", "maxLength": 60 },
+        "ctaPrimaryHref": { "type": "string", "maxLength": 300 },
+        "ctaSecondaryLabel": { "type": "string", "maxLength": 60 },
+        "ctaSecondaryHref": { "type": "string", "maxLength": 300 },
+        "spotlightKicker": { "type": "string", "maxLength": 40 },
+        "spotlightTitle": { "type": "string", "maxLength": 80 },
+        "spotlightText": { "type": "string", "maxLength": 240 },
+        "spotlightCta": { "type": "string", "maxLength": 60 },
+        "spotlightHref": { "type": "string", "maxLength": 300 },
+
+        "featuredRowTitle": { "type": "string", "maxLength": 60 },
+        "highlightsTitle": { "type": "string", "maxLength": 60 },
+        "highlightsCta": { "type": "string", "maxLength": 60 },
+        "stats": { "type": "array" },
+        "categories": { "type": "array" },
+
+        "heroTitle": { "type": "string", "maxLength": 120 },
+        "heroSubtitle": { "type": "string", "maxLength": 320 },
+        "autoRotate": { "type": "boolean" },
+        "rotationMode": { "type": "string", "enum": ["manual", "alternated_category", "random"], "maxLength": 40 },
+        "avoidConsecutiveCategory": { "type": "boolean" },
+        "fadeDurationMs": { "type": "integer" },
+        "allowDrag": { "type": "boolean" },
+        "bannerHeadline": { "type": "string", "maxLength": 160 },
+        "bannerSub": { "type": "string", "maxLength": 260 },
+        "bannerCtaLabel": { "type": "string", "maxLength": 60 },
+        "bannerCtaHref": { "type": "string", "maxLength": 300 },
+
+        "modalTitle": { "type": "string", "maxLength": 120 },
+        "modalSubtitle": { "type": "string", "maxLength": 300 },
+        "modalPrimaryCta": { "type": "string", "maxLength": 80 },
+        "modalPrimaryHref": { "type": "string", "maxLength": 300 },
+        "cardBadge": { "type": "string", "maxLength": 60 },
+        "cardTitle": { "type": "string", "maxLength": 100 },
+        "cardDesc": { "type": "string", "maxLength": 300 },
+
+        "packSubtitle": { "type": "string", "maxLength": 80 },
+        "packDescription": { "type": "string", "maxLength": 320 },
+        "packPrimaryCta": { "type": "string", "maxLength": 60 },
+        "packPrimaryHref": { "type": "string", "maxLength": 300 },
+        "packSecondaryCta": { "type": "string", "maxLength": 60 },
+        "packSecondaryHref": { "type": "string", "maxLength": 300 },
+        "padraoLabel": { "type": "string", "maxLength": 60 },
+        "padraoPrice": { "type": "string", "maxLength": 40 },
+        "premiumLabel": { "type": "string", "maxLength": 60 },
+        "premiumPrice": { "type": "string", "maxLength": 40 },
+        "normalPrice": { "type": "string", "maxLength": 40 },
+        "normalTag": { "type": "string", "maxLength": 80 },
+        "pixPrice": { "type": "string", "maxLength": 40 },
+        "pixTag": { "type": "string", "maxLength": 80 },
+        "bottomHeadline": { "type": "string", "maxLength": 120 },
+        "bottomCtaLabel": { "type": "string", "maxLength": 60 },
+
+        "discordUrl": { "type": "string", "maxLength": 300 },
+        "discordHandle": { "type": "string", "maxLength": 80 },
+        "whatsappUrl": { "type": "string", "maxLength": 300 },
+        "whatsappDirectUrl": { "type": "string", "maxLength": 300 },
+        "whatsappDisplay": { "type": "string", "maxLength": 40 },
+        "instagramUrl": { "type": "string", "maxLength": 300 },
+        "instagramHandle": { "type": "string", "maxLength": 80 },
+        "linkedinUrl": { "type": "string", "maxLength": 300 },
+        "linkedinHandle": { "type": "string", "maxLength": 80 },
+        "githubUrl": { "type": "string", "maxLength": 300 },
+        "githubHandle": { "type": "string", "maxLength": 80 },
+        "youtubeUrl": { "type": "string", "maxLength": 300 },
+        "email": { "type": "string", "format": "email", "maxLength": 120 },
+        "channelUrl": { "type": "string", "maxLength": 300 },
+        "channelTitle": { "type": "string", "maxLength": 80 },
+        "channelDesc": { "type": "string", "maxLength": 240 },
+
+        "atualizadoEm": { "type": "string", "format": "date-time" },
+        "atualizadoPor": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["section", "atualizadoEm", "atualizadoPor"]
+    },
+    "CommunityPost": {
+      "title": "CommunityPost",
+      "description": "Publicação na aba Comunidade do portfólio hi_kaleb.",
+      "type": "object",
+      "properties": {
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "authorUsername": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "authorAvatar": { "type": "string", "maxLength": 200 },
+        "authorPhoto": { "type": "string", "maxLength": 500 },
+        "isAdminAuthor": { "type": "boolean" },
+        "authorRoleTag": { "type": "string", "maxLength": 40 },
+        "topic": { "type": "string", "enum": ["novidades", "bastidores", "dicas", "duvidas", "showcase"], "maxLength": 30 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "body": { "type": "string", "minLength": 2, "maxLength": 1500 },
+        "mediaUrl": { "type": "string", "maxLength": 500 },
+        "pinned": { "type": "boolean" },
+        "likesCount": { "type": "integer" },
+        "commentsCount": { "type": "integer" },
+        "criadoEm": { "type": "string", "format": "date-time" },
+        "atualizadoEm": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "authorUid", "authorName", "authorUsername", "authorAvatar", "authorPhoto",
+        "isAdminAuthor", "topic", "title", "body", "mediaUrl", "pinned",
+        "likesCount", "commentsCount", "criadoEm", "atualizadoEm"
+      ]
+    },
+    "CommunityLike": {
+      "title": "CommunityLike",
+      "description": "Registro de curtida de um membro verificado em um post da comunidade.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "criadoEm": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "criadoEm"]
+    },
+    "CommunityComment": {
+      "title": "CommunityComment",
+      "description": "Comentário público em uma publicação da comunidade.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "authorUsername": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "authorAvatar": { "type": "string", "maxLength": 200 },
+        "authorPhoto": { "type": "string", "maxLength": 500 },
+        "isAdminAuthor": { "type": "boolean" },
+        "authorRoleTag": { "type": "string", "maxLength": 40 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "criadoEm": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "postId", "authorUid", "authorName", "authorUsername",
+        "authorAvatar", "authorPhoto", "isAdminAuthor", "body", "criadoEm"
+      ]
+    },
+    "UserDownloadCartItem": {
+      "title": "UserDownloadCartItem",
+      "description": "Item salvo na fila/carrinho de downloads de um usuário.",
+      "type": "object",
+      "properties": {
+        "itemId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "type": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "typeLabel": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "version": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "size": { "type": "string", "maxLength": 30 },
+        "program": { "type": "string", "maxLength": 60 },
+        "fileUrl": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "itemId", "name", "type", "typeLabel", "version",
+        "size", "program", "fileUrl", "addedAt"
+      ]
+    },
+    "UserDownloadHistoryEntry": {
+      "title": "UserDownloadHistoryEntry",
+      "description": "Registro no histórico de downloads de um usuário.",
+      "type": "object",
+      "properties": {
+        "entryId": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "itemId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "type": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "typeLabel": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "version": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "size": { "type": "string", "maxLength": 30 },
+        "program": { "type": "string", "maxLength": 60 },
+        "fileUrl": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "downloadedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "entryId", "itemId", "name", "type", "typeLabel", "version",
+        "size", "program", "fileUrl", "downloadedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Documento privado de perfil pertencente ao usuário autenticado."
+    },
+    "/users/{userId}/download_cart/{itemId}": {
+      "schema": { "$ref": "#/entities/UserDownloadCartItem" },
+      "description": "Itens na fila/carrinho de downloads do usuário."
+    },
+    "/users/{userId}/download_history/{entryId}": {
+      "schema": { "$ref": "#/entities/UserDownloadHistoryEntry" },
+      "description": "Histórico pessoal de downloads do usuário."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Registro administrativo e de moderação protegido."
+    },
+    "/team_invites/{inviteId}": {
+      "schema": { "$ref": "#/entities/TeamInvite" },
+      "description": "Convites de cargo por Gmail (Admin / Moderador) criados pelos Donos."
+    },
+    "/content/{sectionId}": {
+      "schema": { "$ref": "#/entities/ContentSection" },
+      "description": "Conteúdo dinâmico público do site hi_kaleb."
+    },
+    "/community_posts/{postId}": {
+      "schema": { "$ref": "#/entities/CommunityPost" },
+      "description": "Publicações da comunidade hi_kaleb."
+    },
+    "/community_posts/{postId}/likes/{userId}": {
+      "schema": { "$ref": "#/entities/CommunityLike" },
+      "description": "Curtidas individuais de membros em um post da comunidade."
+    },
+    "/community_posts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/CommunityComment" },
+      "description": "Comentários em um post da comunidade."
+    }
+  }
+}
